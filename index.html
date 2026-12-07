@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f1115" />
+  <title>Vinyl Roulette 2027</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-2: #222631;
+      --border: #2e3444;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 84px;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 17, 21, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-year {
+      background: var(--accent);
+      color: #000;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .header-mini {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+    .progress-top strong { font-size: 0.98rem; color: var(--text); }
+    .pace-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .pace-good { background: rgba(16, 185, 129, 0.16); color: var(--green); }
+    .pace-warn { background: rgba(245, 158, 11, 0.16); color: var(--accent); }
+    .pace-behind { background: rgba(239, 68, 68, 0.16); color: var(--red); }
+    .bar-wrap {
+      position: relative;
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #fbbf24);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .bar-target-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #fff;
+      opacity: 0.7;
+      z-index: 2;
+    }
+    .progress-sub {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Roulette Card */
+    .roulette-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .day-label {
+      display: inline-block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .cover-stage {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      margin: 0 auto 20px;
+    }
+    .vinyl-disc {
+      position: absolute;
+      top: 8px;
+      right: -24px;
+      width: 224px;
+      height: 224px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #111 0%, #111 18%, var(--accent) 19%, var(--accent) 21%, #18181b 22%, #09090b 48%, #1f1f23 50%, #09090b 75%, #18181b 100%);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      z-index: 1;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cover-stage:hover .vinyl-disc { transform: translateX(14px) rotate(35deg); }
+    .cover-box {
+      position: relative;
+      z-index: 2;
+      width: 240px;
+      height: 240px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cover-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cover-fallback {
+      padding: 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(135deg, #1f2430 0%, #13161d 100%);
+    }
+    .cover-fallback .initials {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .cover-fallback .fb-title {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+    .album-artist {
+      font-size: 0.95rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .album-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+    .album-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .boxset-tag {
+      display: inline-block;
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      font-size: 0.74rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    /* Rating & Notes inside active card */
+    .review-box {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+    .stars-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 1.85rem;
+      cursor: pointer;
+      color: #4b5563;
+      transition: transform 0.12s ease, color 0.12s ease;
+      line-height: 1;
+    }
+    .star-btn.active { color: var(--accent); transform: scale(1.08); }
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--green); color: #052e16; }
+    .btn-accent { background: var(--accent); color: #000; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    /* Done for today state */
+    .done-banner {
+      padding: 12px 0;
+    }
+    .done-icon {
+      font-size: 2.6rem;
+      margin-bottom: 8px;
+    }
+
+    /* Tabs */
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    /* Lists */
+    .search-bar {
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .album-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .album-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      flex-shrink: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--accent);
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .item-info { flex: 1; min-width: 0; }
+    .item-artist { font-size: 0.8rem; color: var(--accent); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-title { font-size: 0.95rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-sub { font-size: 0.76rem; color: var(--muted); }
+    .item-note { font-size: 0.8rem; color: #d1d5db; margin-top: 4px; font-style: italic; }
+    .item-right { text-align: right; flex-shrink: 0; }
+    .stars-mini { color: var(--accent); font-size: 0.85rem; letter-spacing: 1px; }
+    .edit-mini-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      margin-top: 4px;
+      cursor: pointer;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .stat-val { font-size: 1.5rem; font-weight: 800; color: var(--text); }
+    .stat-lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .section-card h3 { font-size: 0.95rem; margin-bottom: 10px; color: var(--text); }
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .rank-row:last-child { border-bottom: none; }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(24, 27, 34, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 8px;
+      flex: 1;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-icon { font-size: 1.25rem; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .modal h3 { margin-bottom: 12px; }
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 60;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1><span>💿</span> Vinyl Roulette <span class="badge-year">2027</span></h1>
+  <div class="header-mini" id="headerCounter">0 / 392</div>
+</header>
+
+<div id="toast" class="toast"></div>
+
+<main>
+  <!-- Global Progress Bar -->
+  <div class="progress-card">
+    <div class="progress-top">
+      <strong id="progressText">0 van 392 platen geluisterd (0%)</strong>
+      <span id="paceBadge" class="pace-pill pace-good">Op koers</span>
+    </div>
+    <div class="bar-wrap">
+      <div id="barFill" class="bar-fill" style="width: 0%"></div>
+      <div id="barTarget" class="bar-target-marker" style="left: 0%" title="2027 Doelschema"></div>
+    </div>
+    <div class="progress-sub">
+      <span id="daysInfo">Start: 1 jan 2027</span>
+      <span id="neededPace">Benodigd: 1,07 plaat/dag</span>
+    </div>
+  </div>
+
+  <!-- TAB 1: VANDAAG (ROULETTE) -->
+  <section id="tab-today" class="tab-view active">
+    <div class="roulette-card" id="rouletteContainer"></div>
+  </section>
+
+  <!-- TAB 2: NOG TE LUISTEREN (ALFABETISCH) -->
+  <section id="tab-unplayed" class="tab-view">
+    <div class="search-bar">
+      <input type="text" id="searchUnplayed" placeholder="Zoek op artiest of albumtitel..." oninput="renderUnplayed()" />
+    </div>
+    <div class="list-header">
+      <span>Alfabetisch op artiest (volgorde van loting blijft geheim)</span>
+      <strong id="unplayedCount">0</strong>
+    </div>
+    <div class="album-list" id="unplayedList"></div>
+  </section>
+
+  <!-- TAB 3: LUISTERDAGBOEK (GELUISTERD) -->
+  <section id="tab-played" class="tab-view">
+    <div class="search-bar">
+      <input type="text" id="searchPlayed" placeholder="Zoek in luisterdagboek of notities..." oninput="renderPlayed()" />
+    </div>
+    <div class="list-header">
+      <span>Chronologisch luisterdagboek</span>
+      <strong id="playedCount">0</strong>
+    </div>
+    <div class="album-list" id="playedList"></div>
+  </section>
+
+  <!-- TAB 4: STATISTIEKEN & BEHEER -->
+  <section id="tab-stats" class="tab-view">
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="section-card">
+      <h3>🏆 Meest geluisterde artiesten</h3>
+      <div id="topArtists"></div>
+    </div>
+
+    <div class="section-card">
+      <h3>📅 Collectie per decennium (geluisterd / totaal)</h3>
+      <div id="decadesList"></div>
+    </div>
+
+    <div class="section-card">
+      <h3>📥 Nieuwe Discogs CSV importeren</h3>
+      <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 12px;">
+        Upload een nieuwe export van Discogs. Bestaande platen en luistergeschiedenis blijven behouden; alleen nieuwe aanwinsten (inclusief bekende boxsets) worden toegevoegd.
+      </p>
+      <input type="file" id="csvInput" accept=".csv" style="margin-bottom: 10px; font-size: 0.85rem;" />
+      <button class="btn btn-accent" onclick="importCSV()">CSV verwerken & nieuwe platen toevoegen</button>
+    </div>
+
+    <div class="section-card">
+      <h3>💾 Back-up & Gegevensbeheer</h3>
+      <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 12px;">
+        Alles wordt lokaal op je telefoon opgeslagen. Maak af en toe een back-upbestand voor de zekerheid.
+      </p>
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="exportBackup()">⬇️ Download JSON Back-up</button>
+        <label class="btn btn-secondary" style="cursor:pointer;">
+          ⬆️ Herstel vanuit JSON Back-up
+          <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
+        </label>
+        <button class="btn btn-danger" onclick="resetAllData()">⚠️ Reset naar standaard collectie</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('today', this)">
+    <span class="nav-icon">🎲</span>
+    <span>Vandaag</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('unplayed', this)">
+    <span class="nav-icon">📚</span>
+    <span>Nog te gaan</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('played', this)">
+    <span class="nav-icon">📖</span>
+    <span>Dagboek</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('stats', this)">
+    <span class="nav-icon">📊</span>
+    <span>Stats & CSV</span>
+  </button>
+</nav>
+
+<!-- Edit Played Item Modal -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <h3 id="modalTitle">Beoordeling bewerken</h3>
+    <div class="stars-row" id="modalStars"></div>
+    <textarea id="modalNote" rows="3" placeholder="Jouw notitie bij deze plaat..."></textarea>
+    <div class="btn-group" style="margin-top: 14px;">
+      <button class="btn btn-primary" onclick="saveModalEdit()">Opslaan</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Annuleren</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Volledige opgeschoonde collectie van 392 albums (inclusief opgesplitste boxsets)
+const INITIAL_COLLECTION = [
+  {"id":"6250471","release_id":"6250471","artist":"Damien Rice","title":"My Favourite Faded Fantasy","label":"14th Floor Records, Atlantic, Damien Rice Music","format":"2xLP, Album","released":2014,"dateAdded":"2018-08-05 11:29:49","boxsetSource":""},
+  {"id":"10816982","release_id":"10816982","artist":"The National","title":"Sleep Well Beast","label":"4AD","format":"2xLP, Album, Ltd, Blu","released":2017,"dateAdded":"2018-09-09 18:49:37","boxsetSource":""},
+  {"id":"13632090","release_id":"13632090","artist":"The National","title":"I Am Easy To Find","label":"4AD","format":"LP, Red + LP, Yel + LP, S/Sided, Etch, Gre + Album","released":2019,"dateAdded":"2019-05-17 19:08:00","boxsetSource":""},
+  {"id":"26898326","release_id":"26898326","artist":"The National","title":"First Two Pages Of Frankenstein","label":"4AD","format":"LP, Album","released":2023,"dateAdded":"2023-09-27 00:57:13","boxsetSource":""},
+  {"id":"28945627","release_id":"28945627","artist":"The National","title":"Laugh Track","label":"4AD","format":"2xLP, Album","released":2023,"dateAdded":"2023-12-15 23:50:58","boxsetSource":""},
+  {"id":"1997918","release_id":"1997918","artist":"The Big Pink","title":"A Brief History Of Love","label":"4AD","format":"2xLP, Album","released":2009,"dateAdded":"2018-09-09 18:16:33","boxsetSource":""},
+  {"id":"7662136","release_id":"7662136","artist":"EL VY","title":"Return To The Moon","label":"4AD","format":"LP, Album","released":2015,"dateAdded":"2018-08-05 12:12:49","boxsetSource":""},
+  {"id":"2460386","release_id":"2460386","artist":"Deerhunter","title":"Halcyon Digest","label":"4AD","format":"LP, Album, Whi","released":2010,"dateAdded":"2018-08-05 11:34:54","boxsetSource":""},
+  {"id":"8582275","release_id":"8582275","artist":"Pixies","title":"Doolittle","label":"4AD","format":"LP, Album, RE, RP, 180","released":2006,"dateAdded":"2018-12-14 10:09:19","boxsetSource":""},
+  {"id":"10811504","release_id":"10811504","artist":"The National","title":"Trouble Will Find Me","label":"4AD","format":"2xLP, Album, LvC","released":2013,"dateAdded":"2018-09-09 18:49:06","boxsetSource":""},
+  {"id":"1665752","release_id":"1665752","artist":"Various","title":"Dark Was The Night","label":"4AD","format":"3xLP, Comp","released":2009,"dateAdded":"2018-10-08 20:07:10","boxsetSource":""},
+  {"id":"32562093","release_id":"32562093","artist":"The National","title":"Rome","label":"4AD, 4AD","format":"2xLP, Album","released":2024,"dateAdded":"2025-06-23 12:01:10","boxsetSource":""},
+  {"id":"2267150","release_id":"2267150","artist":"The National","title":"High Violet","label":"4AD, 4AD","format":"2xLP, Album, Ltd, Vio","released":2010,"dateAdded":"2018-09-09 18:47:49","boxsetSource":""},
+  {"id":"1357686","release_id":"1357686","artist":"Bon Iver","title":"For Emma, Forever Ago","label":"4AD, Jagjaguwar","format":"LP, Album","released":2008,"dateAdded":"2018-08-05 10:44:31","boxsetSource":""},
+  {"id":"2942482","release_id":"2942482","artist":"Bon Iver","title":"Bon Iver, Bon Iver","label":"4AD, Jagjaguwar","format":"LP, Album, Gat","released":2011,"dateAdded":"2018-08-05 10:46:05","boxsetSource":""},
+  {"id":"10960897","release_id":"10960897","artist":"Dr. Dre","title":"2001","label":"Aftermath Entertainment, Interscope Records","format":"2xLP, Album, RE, RM, RP, Cle","released":2013,"dateAdded":"2018-08-05 11:42:43","boxsetSource":""},
+  {"id":"3176091","release_id":"3176091","artist":"Eminem","title":"The Marshall Mathers LP","label":"Aftermath Entertainment, Interscope Records, Web Entertainment","format":"2xLP, Album, RE, 180","released":2008,"dateAdded":"2018-08-05 12:16:41","boxsetSource":""},
+  {"id":"5215304","release_id":"5215304","artist":"Eminem","title":"The Slim Shady LP","label":"Aftermath Entertainment, Interscope Records, Web Entertainment","format":"2xLP, Album, RE, 180","released":2013,"dateAdded":"2018-08-05 12:17:30","boxsetSource":""},
+  {"id":"9901906","release_id":"9901906","artist":"Japandroids","title":"Near To The Wild Heart Of Life","label":"Anti-","format":"LP, Album","released":2017,"dateAdded":"2018-08-05 13:03:47","boxsetSource":""},
+  {"id":"12268143","release_id":"12268143","artist":"Deafheaven","title":"Ordinary Corrupt Human Love","label":"Anti-","format":"2xLP, Album, 180","released":2018,"dateAdded":"2025-06-23 10:53:09","boxsetSource":""},
+  {"id":"8714244","release_id":"8714244","artist":"Glen Hansard","title":"Didn't He Ramble","label":"Anti-","format":"LP, Album, 180","released":2015,"dateAdded":"2026-09-09 12:17:56","boxsetSource":""},
+  {"id":"35602114","release_id":"35602114","artist":"Mavis Staples","title":"Sad And Beautiful World","label":"Anti-, Anti-","format":"LP, Album","released":2025,"dateAdded":"2026-10-14 04:04:39","boxsetSource":""},
+  {"id":"2565352","release_id":"2565352","artist":"Patti Smith","title":"Horses","label":"Arista","format":"LP, Album, RE","released":1982,"dateAdded":"2019-06-10 14:50:10","boxsetSource":""},
+  {"id":"1673025","release_id":"1673025","artist":"The Whitest Boy Alive","title":"Rules","label":"Asound/Bubbles","format":"LP, Album","released":2009,"dateAdded":"2018-09-13 20:33:13","boxsetSource":""},
+  {"id":"6549215","release_id":"6549215","artist":"Sufjan Stevens","title":"Carrie & Lowell","label":"Asthmatic Kitty Records","format":"LP, Album","released":2015,"dateAdded":"2018-09-09 18:13:44","boxsetSource":""},
+  {"id":"649042","release_id":"649042","artist":"Sufjan Stevens","title":"Illinois","label":"Asthmatic Kitty Records, Sounds Familyre","format":"2xLP, Album, RE","released":2006,"dateAdded":"2018-09-09 18:13:12","boxsetSource":""},
+  {"id":"4816697","release_id":"4816697","artist":"Eagles","title":"Desperado","label":"Asylum Records","format":"LP, Album","released":1973,"dateAdded":"2018-08-05 11:46:16","boxsetSource":""},
+  {"id":"2964873","release_id":"2964873","artist":"Eagles","title":"One Of These Nights","label":"Asylum Records, Asylum Records","format":"LP, Album, Emb","released":1975,"dateAdded":"2018-08-05 11:47:34","boxsetSource":""},
+  {"id":"6426728-1","release_id":"6426728","artist":"Daft Punk","title":"Alive 1997","label":"Atlantic","format":"LP, Live (Alive Boxset)","released":2001,"dateAdded":"2018-08-05 11:17:13","boxsetSource":"Daft Punk - Alive 1997 / Alive 2007"},
+  {"id":"6426728-2","release_id":"6426728","artist":"Daft Punk","title":"Alive 2007","label":"Atlantic","format":"2xLP, Live (Alive Boxset)","released":2007,"dateAdded":"2018-08-05 11:17:13","boxsetSource":"Daft Punk - Alive 1997 / Alive 2007"},
+  {"id":"8355078","release_id":"8355078","artist":"Frightened Rabbit","title":"Painting Of A Panic Attack","label":"Atlantic","format":"LP, Album","released":2016,"dateAdded":"2018-08-05 12:36:31","boxsetSource":""},
+  {"id":"10755142","release_id":"10755142","artist":"The War On Drugs","title":"A Deeper Understanding","label":"Atlantic","format":"2xLP, Album","released":2017,"dateAdded":"2018-09-13 20:32:06","boxsetSource":""},
+  {"id":"4260132","release_id":"4260132","artist":"Frightened Rabbit","title":"Pedestrian Verse","label":"Atlantic","format":"LP, Album","released":2013,"dateAdded":"2018-08-05 12:35:58","boxsetSource":""},
+  {"id":"4445420","release_id":"4445420","artist":"James Blake","title":"Overgrown","label":"Atlas Recordings (2)","format":"2xLP, Album, Opt","released":2013,"dateAdded":"2018-08-05 13:00:35","boxsetSource":""},
+  {"id":"4289639","release_id":"4289639","artist":"Nick Cave & The Bad Seeds","title":"Push The Sky Away","label":"Bad Seed Ltd., Bad Seed Ltd.","format":"LP, Album, 180","released":2013,"dateAdded":"2018-08-05 13:48:40","boxsetSource":""},
+  {"id":"9299504","release_id":"9299504","artist":"Nick Cave & The Bad Seeds","title":"Skeleton Tree","label":"Bad Seed Ltd., Bad Seed Ltd.","format":"LP, Album, RE","released":2016,"dateAdded":"2018-08-05 13:50:48","boxsetSource":""},
+  {"id":"2690152","release_id":"2690152","artist":"Death Cab For Cutie","title":"Narrow Stairs","label":"Barsuk Records","format":"LP, Album, RP, Rai","released":0,"dateAdded":"2018-08-05 11:34:21","boxsetSource":""},
+  {"id":"6491429","release_id":"6491429","artist":"Django Django","title":"Django Django","label":"Because Music","format":"2xLP, Album, Gat","released":2012,"dateAdded":"2018-08-05 11:38:50","boxsetSource":""},
+  {"id":"4909084","release_id":"4909084","artist":"London Grammar","title":"If You Wait","label":"Because Music","format":"2xLP, Album, Gat + CD, Album","released":2013,"dateAdded":"2018-08-05 13:34:29","boxsetSource":""},
+  {"id":"998281","release_id":"998281","artist":"Justice (3)","title":"†","label":"Because Music, Ed Banger Records","format":"2xLP, Album, Gat","released":2007,"dateAdded":"2018-10-08 17:27:38","boxsetSource":""},
+  {"id":"746124","release_id":"746124","artist":"The National","title":"Abel","label":"Beggars Banquet","format":"7\", Single","released":2005,"dateAdded":"2021-07-29 03:24:09","boxsetSource":""},
+  {"id":"3120472","release_id":"3120472","artist":"The National","title":"Alligator","label":"Beggars Banquet","format":"LP, Album, RE, Gre","released":2011,"dateAdded":"2018-09-09 18:41:29","boxsetSource":""},
+  {"id":"10674289","release_id":"10674289","artist":"The National","title":"Boxer","label":"Beggars Banquet","format":"LP, Album","released":2007,"dateAdded":"2018-09-09 18:45:53","boxsetSource":""},
+  {"id":"5944220","release_id":"5944220","artist":"The National","title":"The Virginia EP","label":"Beggars Banquet","format":"12\", EP","released":2012,"dateAdded":"2018-09-09 18:47:02","boxsetSource":""},
+  {"id":"6510365","release_id":"6510365","artist":"Benjamin Clementine","title":"At Least For Now","label":"Behind","format":"2xLP, Album, Gat","released":2015,"dateAdded":"2018-08-05 10:31:19","boxsetSource":""},
+  {"id":"22954349","release_id":"22954349","artist":"Spiritualized","title":"Everything Was Beautiful","label":"Bella Union","format":"LP, Album","released":2022,"dateAdded":"2025-06-23 11:20:32","boxsetSource":""},
+  {"id":"6632315","release_id":"6632315","artist":"Father John Misty","title":"I Love You, Honeybear","label":"Bella Union","format":"2x12\", Album + CD, Album","released":2015,"dateAdded":"2018-08-05 12:26:58","boxsetSource":""},
+  {"id":"7610387","release_id":"7610387","artist":"Beach House","title":"Thank Your Lucky Stars","label":"Bella Union","format":"LP, Album","released":2015,"dateAdded":"2025-06-23 11:21:29","boxsetSource":""},
+  {"id":"11977829","release_id":"11977829","artist":"Beach House","title":"7","label":"Bella Union","format":"LP, Album","released":2018,"dateAdded":"2018-08-05 10:27:40","boxsetSource":""},
+  {"id":"21352741","release_id":"21352741","artist":"Beach House","title":"Teen Dream","label":"Bella Union","format":"2xLP, Album","released":2015,"dateAdded":"2025-06-23 11:28:37","boxsetSource":""},
+  {"id":"3706742","release_id":"3706742","artist":"Father John Misty","title":"Fear Fun","label":"Bella Union","format":"LP, Album + CD, Album","released":2012,"dateAdded":"2018-08-05 12:26:31","boxsetSource":""},
+  {"id":"12489351","release_id":"12489351","artist":"Spiritualized","title":"And Nothing Hurt","label":"Bella Union","format":"LP, Album","released":2018,"dateAdded":"2018-10-14 10:00:14","boxsetSource":""},
+  {"id":"7401027","release_id":"7401027","artist":"Beach House","title":"Depression Cherry","label":"Bella Union, Bella Union","format":"LP, Album, Vel + CD, Album","released":2015,"dateAdded":"2018-08-05 10:26:23","boxsetSource":""},
+  {"id":"8046399","release_id":"8046399","artist":"Money (14)","title":"Suicide Songs & I'll Be The Night","label":"Bella Union, Bella Union","format":"LP, Album + 12\" + Dlx","released":2016,"dateAdded":"2025-06-22 11:02:43","boxsetSource":""},
+  {"id":"5697791","release_id":"5697791","artist":"Oasis (2)","title":"Definitely Maybe","label":"Big Brother","format":"2xLP, Album, RE, RM, 180","released":2014,"dateAdded":"2018-08-05 13:57:57","boxsetSource":""},
+  {"id":"6127871","release_id":"6127871","artist":"Oasis (2)","title":"(What's The Story) Morning Glory?","label":"Big Brother","format":"2xLP, Album, RE, RM","released":2014,"dateAdded":"2018-08-05 13:58:24","boxsetSource":""},
+  {"id":"8844547","release_id":"8844547","artist":"Norah Jones","title":"Come Away With Me","label":"Blue Note, Blue Note","format":"LP, Album, RE, 180","released":2015,"dateAdded":"2018-08-05 13:56:46","boxsetSource":""},
+  {"id":"37101249","release_id":"37101249","artist":"Kinderen voor Kinderen","title":"Grootste Hits!","label":"BNNVARA","format":"LP, RSD, Comp, S/Edition, Gol","released":2026,"dateAdded":"2026-04-23 03:37:21","boxsetSource":""},
+  {"id":"16067030","release_id":"16067030","artist":"Matt Berninger","title":"Serpentine Prison","label":"Book Records (4)","format":"LP, Album","released":2020,"dateAdded":"2020-12-17 00:14:57","boxsetSource":""},
+  {"id":"2388383","release_id":"2388383","artist":"The National","title":"The National","label":"Brassland","format":"LP, Album, RE","released":2010,"dateAdded":"2018-09-09 18:38:32","boxsetSource":""},
+  {"id":"2362590","release_id":"2362590","artist":"The National","title":"Sad Songs For Dirty Lovers","label":"Brassland","format":"LP, Album, RE","released":2010,"dateAdded":"2018-09-09 18:40:49","boxsetSource":""},
+  {"id":"2956478","release_id":"2956478","artist":"The National","title":"Cherry Tree","label":"Brassland","format":"12\", EP, RE","released":2011,"dateAdded":"2018-09-09 18:41:58","boxsetSource":""},
+  {"id":"2754213","release_id":"2754213","artist":"Ghostpoet","title":"Peanut Butter Blues & Melancholy Jam","label":"Brownswood Recordings","format":"LP, Album","released":2011,"dateAdded":"2018-08-05 12:45:33","boxsetSource":""},
+  {"id":"1852455","release_id":"1852455","artist":"Jack Johnson","title":"In Between Dreams","label":"Brushfire Records","format":"LP, Album, RP, Gat","released":2005,"dateAdded":"2018-08-05 12:59:58","boxsetSource":""},
+  {"id":"23722406","release_id":"23722406","artist":"The Hives","title":"Veni Vidi Vicious","label":"Burning Heart Records","format":"LP, Album, Ltd, RE","released":2016,"dateAdded":"2025-06-23 11:07:57","boxsetSource":""},
+  {"id":"1055329","release_id":"1055329","artist":"Interpol","title":"Our Love To Admire","label":"Capitol Records","format":"2xLP, Album","released":2007,"dateAdded":"2018-08-05 12:58:53","boxsetSource":""},
+  {"id":"1450562","release_id":"1450562","artist":"Radiohead","title":"Amnesiac","label":"Capitol Records","format":"2x10\", Album, Ltd, RE, 140","released":2008,"dateAdded":"2018-09-13 20:04:50","boxsetSource":""},
+  {"id":"10099122","release_id":"10099122","artist":"Cold War Kids","title":"LA Divine","label":"Capitol Records","format":"LP, Album","released":2017,"dateAdded":"2018-08-05 11:12:50","boxsetSource":""},
+  {"id":"5479446","release_id":"5479446","artist":"Radiohead","title":"Kid A","label":"Capitol Records, Capitol Records, EMI, EMI","format":"2x10\", Album, RE","released":2012,"dateAdded":"2018-09-13 20:08:26","boxsetSource":""},
+  {"id":"7451745","release_id":"7451745","artist":"DIIV","title":"Oshin","label":"Captured Tracks","format":"LP, Album, RE, RP","released":2015,"dateAdded":"2018-08-05 11:36:42","boxsetSource":""},
+  {"id":"8205956","release_id":"8205956","artist":"DIIV","title":"Is The Is Are","label":"Captured Tracks","format":"2xLP, Album","released":2016,"dateAdded":"2018-08-05 11:37:57","boxsetSource":""},
+  {"id":"14186862","release_id":"14186862","artist":"DIIV","title":"Deceiver","label":"Captured Tracks","format":"LP, Album, Ltd, Gre","released":2019,"dateAdded":"2025-06-23 11:23:13","boxsetSource":""},
+  {"id":"8640641","release_id":"8640641","artist":"We Are Augustines","title":"This is Your Life","label":"Caroline International","format":"LP, Album","released":2016,"dateAdded":"2025-06-23 11:25:33","boxsetSource":""},
+  {"id":"3370640","release_id":"3370640","artist":"Cloud Nothings","title":"Attack On Memory","label":"Carpark Records","format":"LP, Album, 180","released":2012,"dateAdded":"2018-08-05 11:04:30","boxsetSource":""},
+  {"id":"1666117","release_id":"1666117","artist":"Bruce Springsteen","title":"Nebraska","label":"CBS","format":"LP, Album, RE, Gat","released":0,"dateAdded":"2018-08-05 10:54:01","boxsetSource":""},
+  {"id":"3148093","release_id":"3148093","artist":"Johnny Cash","title":"Johnny Cash At San Quentin","label":"CBS","format":"LP, Album, RE","released":0,"dateAdded":"2018-08-05 13:08:31","boxsetSource":""},
+  {"id":"10813185","release_id":"10813185","artist":"Bob Dylan","title":"Greatest Hits","label":"CBS, CBS","format":"LP, Comp, RE","released":1975,"dateAdded":"2018-08-05 10:42:30","boxsetSource":""},
+  {"id":"6611204","release_id":"6611204","artist":"Bruce Springsteen","title":"The River","label":"CBS, CBS","format":"2xLP, Album","released":1980,"dateAdded":"2019-06-10 14:06:03","boxsetSource":""},
+  {"id":"2961118","release_id":"2961118","artist":"Peter Gabriel","title":"Peter Gabriel","label":"Charisma","format":"LP, Album, RE","released":0,"dateAdded":"2018-08-05 14:04:53","boxsetSource":""},
+  {"id":"667427","release_id":"667427","artist":"Genesis","title":"Nursery Cryme","label":"Charisma","format":"LP, Album, RE, Sma","released":1975,"dateAdded":"2018-08-05 12:44:09","boxsetSource":""},
+  {"id":"826233","release_id":"826233","artist":"Arab Strap","title":"Philophobia","label":"Chemikal Underground","format":"2xLP, Album","released":1998,"dateAdded":"2018-01-29 13:11:43","boxsetSource":""},
+  {"id":"15603288","release_id":"15603288","artist":"Laura Marling","title":"Song For Our Daughter","label":"Chrysalis, Partisan Records","format":"LP, Album","released":2020,"dateAdded":"2025-06-23 11:18:04","boxsetSource":""},
+  {"id":"2377657","release_id":"2377657","artist":"Arcade Fire","title":"The Suburbs","label":"City Slang","format":"2xLP, Album","released":2010,"dateAdded":"2018-08-05 10:12:27","boxsetSource":""},
+  {"id":"5543434","release_id":"5543434","artist":"EMA (4)","title":"The Future's Void","label":"City Slang","format":"LP, Vio","released":2014,"dateAdded":"2018-08-05 12:14:05","boxsetSource":""},
+  {"id":"35246074","release_id":"35246074","artist":"Sprints","title":"All That Is Over","label":"City Slang","format":"LP, Album","released":2025,"dateAdded":"2026-11-11 05:02:03","boxsetSource":""},
+  {"id":"2235245","release_id":"2235245","artist":"Caribou","title":"Swim","label":"City Slang","format":"2xLP, Album, 180","released":2010,"dateAdded":"2018-08-05 10:58:54","boxsetSource":""},
+  {"id":"3207332","release_id":"3207332","artist":"Nas","title":"Illmatic","label":"Columbia, Columbia","format":"LP, Album, RE, RP","released":2006,"dateAdded":"2018-08-05 13:47:12","boxsetSource":""},
+  {"id":"7409459","release_id":"7409459","artist":"Leon Bridges","title":"Coming Home","label":"Columbia, Columbia","format":"LP, Album","released":2015,"dateAdded":"2019-02-19 19:43:06","boxsetSource":""},
+  {"id":"7050271","release_id":"7050271","artist":"Bruce Springsteen","title":"Born To Run","label":"Columbia, Columbia, Columbia","format":"LP, Album, RE, RM, Gat","released":2014,"dateAdded":"2018-10-14 10:02:41","boxsetSource":""},
+  {"id":"4570366","release_id":"4570366","artist":"Daft Punk","title":"Random Access Memories","label":"Columbia, Columbia, Sony Music","format":"2xLP, Album, 180","released":2013,"dateAdded":"2018-08-05 11:28:19","boxsetSource":""},
+  {"id":"6228104","release_id":"6228104","artist":"Kasabian","title":"West Ryder Pauper Lunatic Asylum","label":"Columbia, Columbia, Sony Music, Sony Music","format":"2x10\", Album, RE, RP","released":2014,"dateAdded":"2018-08-05 13:16:57","boxsetSource":""},
+  {"id":"8235792","release_id":"8235792","artist":"Jeff Buckley","title":"You And I","label":"Columbia, Legacy","format":"2xLP, Album, 180","released":2016,"dateAdded":"2019-04-14 14:05:16","boxsetSource":""},
+  {"id":"8127761","release_id":"8127761","artist":"Godspeed You Black Emperor!","title":"F# A# ∞","label":"Constellation","format":"LP, Album, RE, Wat","released":2002,"dateAdded":"2018-08-05 12:47:59","boxsetSource":""},
+  {"id":"2865626","release_id":"2865626","artist":"Godspeed You Black Emperor!","title":"Slow Riot For New Zero Kanada E.P.","label":"Constellation","format":"12\", EP, RE","released":2004,"dateAdded":"2018-08-05 12:50:31","boxsetSource":""},
+  {"id":"74260","release_id":"74260","artist":"Godspeed You Black Emperor!","title":"Lift Your Skinny Fists Like Antennas To Heaven","label":"Constellation","format":"2xLP, Album","released":2000,"dateAdded":"2018-01-29 13:21:09","boxsetSource":""},
+  {"id":"3415764","release_id":"3415764","artist":"Ella Fitzgerald","title":"The Best Of Ella Fitzgerald","label":"Coral","format":"2xLP, Comp","released":1974,"dateAdded":"2018-08-05 12:09:19","boxsetSource":""},
+  {"id":"11115961","release_id":"11115961","artist":"R.E.M.","title":"Automatic For The People","label":"Craft Recordings, Universal Music Group International","format":"LP, Album, RE, RM, 25t","released":2017,"dateAdded":"2019-02-25 20:12:27","boxsetSource":""},
+  {"id":"7321469","release_id":"7321469","artist":"My Bloody Valentine","title":"Loveless","label":"Creation Records (2)","format":"LP, Album, RE, Unofficial, Red","released":2013,"dateAdded":"2018-08-05 13:43:25","boxsetSource":""},
+  {"id":"1902981","release_id":"1902981","artist":"Jonathan Fire*Eater","title":"Tremble Under Boom Lights","label":"Crippled Dick Hot Wax!","format":"LP, EP","released":1997,"dateAdded":"2018-01-29 13:16:08","boxsetSource":""},
+  {"id":"11293982","release_id":"11293982","artist":"Damien Rice","title":"O","label":"Damien Rice Music, 14th Floor Records","format":"2xLP, Album, RE, 180","released":2018,"dateAdded":"2018-08-05 11:29:22","boxsetSource":""},
+  {"id":"10764434","release_id":"10764434","artist":"Silversun Pickups","title":"Swoon","label":"Dangerbird Records","format":"2xLP, Album, RP","released":2009,"dateAdded":"2025-10-12 07:02:26","boxsetSource":""},
+  {"id":"2251397","release_id":"2251397","artist":"The Tallest Man On Earth","title":"The Wild Hunt","label":"Dead Oceans","format":"LP, Album","released":2010,"dateAdded":"2018-09-13 20:20:47","boxsetSource":""},
+  {"id":"2536860","release_id":"2536860","artist":"The Tallest Man On Earth","title":"Sometimes The Blues Is Just A Passing Bird","label":"Dead Oceans","format":"12\", EP","released":2010,"dateAdded":"2018-09-13 20:21:15","boxsetSource":""},
+  {"id":"8394662","release_id":"8394662","artist":"Kevin Morby","title":"Singing Saw","label":"Dead Oceans","format":"LP, Album, Gat","released":2016,"dateAdded":"2018-08-05 13:18:00","boxsetSource":""},
+  {"id":"10206225","release_id":"10206225","artist":"Slowdive","title":"Slowdive","label":"Dead Oceans","format":"LP, Album","released":2017,"dateAdded":"2018-09-09 18:07:27","boxsetSource":""},
+  {"id":"11315662","release_id":"11315662","artist":"Shame (19)","title":"Songs Of Praise","label":"Dead Oceans","format":"LP, Album","released":2018,"dateAdded":"2019-03-01 15:23:46","boxsetSource":""},
+  {"id":"12063543","release_id":"12063543","artist":"LUMP (12)","title":"Lump","label":"Dead Oceans, Dead Oceans, Dead Oceans","format":"LP, Album, Gre","released":2018,"dateAdded":"2026-02-11 00:18:21","boxsetSource":""},
+  {"id":"4755491","release_id":"4755491","artist":"Deafheaven","title":"Sunbather","label":"Deathwish","format":"12\", Pin + 12\", Yel + Album, RP","released":2013,"dateAdded":"2018-09-22 20:47:08","boxsetSource":""},
+  {"id":"7344481","release_id":"7344481","artist":"Jeremih","title":"Birthday Sex","label":"Def Jam Recordings, Mick Schultz Productions","format":"12\"","released":2009,"dateAdded":"2018-08-05 13:07:36","boxsetSource":""},
+  {"id":"10776167","release_id":"10776167","artist":"LCD Soundsystem","title":"American Dream","label":"DFA, Columbia","format":"2xLP, Album","released":2017,"dateAdded":"2018-08-05 13:31:45","boxsetSource":""},
+  {"id":"10463696","release_id":"10463696","artist":"LCD Soundsystem","title":"LCD Soundsystem","label":"DFA, DFA, Parlophone","format":"LP, Album, RE, Gat","released":2017,"dateAdded":"2018-10-08 17:33:31","boxsetSource":""},
+  {"id":"932618","release_id":"932618","artist":"LCD Soundsystem","title":"Sound Of Silver","label":"DFA, EMI","format":"2xLP, Album, Gat","released":2007,"dateAdded":"2018-08-05 13:30:46","boxsetSource":""},
+  {"id":"2610731","release_id":"2610731","artist":"Weezer","title":"Pinkerton","label":"DGC, DGC","format":"LP, Album, RE","released":2002,"dateAdded":"2018-10-08 19:33:11","boxsetSource":""},
+  {"id":"11060451","release_id":"11060451","artist":"Angus & Julia Stone","title":"Down The Way","label":"Discograph","format":"2xLP, Album","released":2010,"dateAdded":"2018-08-05 10:09:30","boxsetSource":""},
+  {"id":"2040284","release_id":"2040284","artist":"Animal Collective","title":"Fall Be Kind","label":"Domino","format":"12\", EP, 180","released":2009,"dateAdded":"2018-08-05 10:10:39","boxsetSource":""},
+  {"id":"2765979","release_id":"2765979","artist":"Pavement","title":"Crooked Rain Crooked Rain","label":"Domino","format":"LP, Album, RE","released":0,"dateAdded":"2018-08-05 14:01:45","boxsetSource":""},
+  {"id":"9229149","release_id":"9229149","artist":"The Magnetic Fields","title":"69 Love Songs","label":"Domino","format":"6x10\", Album + Box, Dlx, Ltd, RM","released":2016,"dateAdded":"2018-08-05 11:54:25","boxsetSource":""},
+  {"id":"2764844","release_id":"2764844","artist":"Alex Turner","title":"Submarine - Original Songs From The Film By Alex Turner","label":"Domino","format":"10\", EP","released":2011,"dateAdded":"2018-01-29 13:10:42","boxsetSource":""},
+  {"id":"612972","release_id":"612972","artist":"Arctic Monkeys","title":"Whatever People Say I Am, That's What I'm Not","label":"Domino","format":"LP, Album","released":2006,"dateAdded":"2018-08-05 10:15:42","boxsetSource":""},
+  {"id":"6985823","release_id":"6985823","artist":"Arctic Monkeys","title":"Favourite Worst Nightmare","label":"Domino","format":"LP, Album, RE","released":2013,"dateAdded":"2018-08-05 10:18:18","boxsetSource":""},
+  {"id":"1368696","release_id":"1368696","artist":"The Last Shadow Puppets","title":"The Age Of The Understatement","label":"Domino","format":"LP, Album","released":2008,"dateAdded":"2018-09-09 18:36:09","boxsetSource":""},
+  {"id":"1603752","release_id":"1603752","artist":"Animal Collective","title":"Merriweather Post Pavilion","label":"Domino","format":"2xLP, Album, Dlx, 180","released":2009,"dateAdded":"2018-12-12 08:59:49","boxsetSource":""},
+  {"id":"12582216","release_id":"12582216","artist":"Arctic Monkeys","title":"Humbug","label":"Domino","format":"LP, Album, RE, 180","released":2018,"dateAdded":"2018-10-08 17:41:23","boxsetSource":""},
+  {"id":"2399950","release_id":"2399950","artist":"Villagers (3)","title":"Becoming A Jackal","label":"Domino","format":"LP + LP, S/Sided, Etch + Album","released":2010,"dateAdded":"2018-10-08 19:29:00","boxsetSource":""},
+  {"id":"2873082","release_id":"2873082","artist":"Wild Beasts","title":"Smother","label":"Domino","format":"LP, Album","released":2011,"dateAdded":"2018-10-08 19:43:48","boxsetSource":""},
+  {"id":"5454293","release_id":"5454293","artist":"Real Estate (2)","title":"Atlas","label":"Domino","format":"LP, Album, 180","released":2014,"dateAdded":"2018-09-13 20:17:03","boxsetSource":""},
+  {"id":"6915329","release_id":"6915329","artist":"Villagers (3)","title":"Darling Arithmetic","label":"Domino","format":"LP, Album, 180","released":2015,"dateAdded":"2018-10-08 19:29:33","boxsetSource":""},
+  {"id":"11950639","release_id":"11950639","artist":"Jon Hopkins","title":"Singularity","label":"Domino","format":"2xLP, Album, 180","released":2018,"dateAdded":"2018-12-08 10:17:38","boxsetSource":""},
+  {"id":"22466626","release_id":"22466626","artist":"Franz Ferdinand","title":"Hits To The Head","label":"Domino","format":"2xLP, Comp, RM","released":2022,"dateAdded":"2025-06-23 11:04:43","boxsetSource":""},
+  {"id":"34084336","release_id":"34084336","artist":"These New Puritans","title":"Crooked Wing","label":"Domino","format":"LP, Album","released":2025,"dateAdded":"2026-11-11 05:04:01","boxsetSource":""},
+  {"id":"11565784","release_id":"11565784","artist":"Bonnie \"Prince\" Billy","title":"I See A Darkness","label":"Domino","format":"LP, Album, RP","released":2014,"dateAdded":"2018-12-08 14:18:58","boxsetSource":""},
+  {"id":"9986187","release_id":"9986187","artist":"Real Estate (2)","title":"In Mind","label":"Domino, Domino","format":"LP, Album, Ltd, Blu","released":2017,"dateAdded":"2025-06-23 11:52:31","boxsetSource":""},
+  {"id":"1052123","release_id":"1052123","artist":"Cold War Kids","title":"Robbers & Cowards","label":"Downtown Music","format":"LP, Album","released":2006,"dateAdded":"2018-08-05 11:14:12","boxsetSource":""},
+  {"id":"7665806","release_id":"7665806","artist":"Eels","title":"Beautiful Freak","label":"DreamWorks Records, DreamWorks Records","format":"LP, Album, RE, 180","released":2015,"dateAdded":"2018-08-05 11:50:14","boxsetSource":""},
+  {"id":"25279123","release_id":"25279123","artist":"Eels","title":"Hombre Lobo (12 Songs Of Desire)","label":"E Works Records","format":"LP, Album, RE, Gat","released":2023,"dateAdded":"2025-06-23 11:55:03","boxsetSource":""},
+  {"id":"26438039","release_id":"26438039","artist":"Eels","title":"Tomorrow Morning","label":"E Works Records","format":"LP, Album, RE, Gat","released":2023,"dateAdded":"2025-06-23 11:54:36","boxsetSource":""},
+  {"id":"1536957","release_id":"1536957","artist":"Eels","title":"Blinking Lights And Other Revelations","label":"E Works Records, E Works Records","format":"3xLP, Album, RE, 180 + LP, 180 + Box, Ltd, Num","released":2008,"dateAdded":"2018-01-29 13:13:09","boxsetSource":""},
+  {"id":"952645","release_id":"952645","artist":"André Hazes","title":"Gewoon André","label":"EMI, EMI","format":"LP, Album","released":1981,"dateAdded":"2018-08-05 10:06:08","boxsetSource":""},
+  {"id":"10227747","release_id":"10227747","artist":"Rage Against The Machine","title":"Rage Against The Machine","label":"Epic Associated, Legacy, Sony Music","format":"LP, Album, RE, RM, 180","released":2015,"dateAdded":"2018-09-13 20:15:41","boxsetSource":""},
+  {"id":"11112928","release_id":"11112928","artist":"Pearl Jam","title":"Ten","label":"Epic Associated, Sony Music","format":"LP, Album, RE","released":2017,"dateAdded":"2018-12-20 16:13:00","boxsetSource":""},
+  {"id":"2236929","release_id":"2236929","artist":"Modest Mouse","title":"The Moon & Antarctica","label":"Epic, Legacy","format":"2xLP, Album, RM, S/Edition, 180","released":2010,"dateAdded":"2018-08-05 13:38:41","boxsetSource":""},
+  {"id":"9399831","release_id":"9399831","artist":"Nils Frahm","title":"Felt","label":"Erased Tapes Records","format":"LP, Album, RE","released":2014,"dateAdded":"2018-08-05 13:52:13","boxsetSource":""},
+  {"id":"5080134","release_id":"5080134","artist":"Nils Frahm","title":"Spaces","label":"Erased Tapes Records","format":"2xLP, Album, Ltd","released":2014,"dateAdded":"2018-08-05 13:52:59","boxsetSource":""},
+  {"id":"16690860","release_id":"16690860","artist":"Nils Frahm","title":"Tripping With Nils Frahm","label":"Erased Tapes Records","format":"2xLP, Album","released":2021,"dateAdded":"2026-11-06 09:37:56","boxsetSource":""},
+  {"id":"6870085","release_id":"6870085","artist":"Nils Frahm","title":"Solo","label":"Erased Tapes Records, Erased Tapes Records","format":"LP, Album","released":2015,"dateAdded":"2018-08-05 13:53:19","boxsetSource":""},
+  {"id":"726344","release_id":"726344","artist":"Spinvis","title":"Spinvis","label":"Excelsior Recordings","format":"LP, Album","released":2006,"dateAdded":"2018-09-09 18:07:48","boxsetSource":""},
+  {"id":"3157586","release_id":"3157586","artist":"Girls (5)","title":"Father, Son, Holy Ghost","label":"Fantasy Trashcan, Turnstile, True Panther Sounds","format":"LP, Bla + LP, Whi + Album","released":2011,"dateAdded":"2018-08-05 12:45:02","boxsetSource":""},
+  {"id":"2425629","release_id":"2425629","artist":"The Walkmen","title":"Lisbon","label":"Fat Possum Records","format":"LP, Album","released":2010,"dateAdded":"2018-01-29 13:35:04","boxsetSource":""},
+  {"id":"3639357","release_id":"3639357","artist":"The Walkmen","title":"Heaven","label":"Fat Possum Records","format":"LP, Album, Gat","released":2012,"dateAdded":"2018-01-29 13:34:53","boxsetSource":""},
+  {"id":"1959784","release_id":"1959784","artist":"The Twilight Sad","title":"Forget The Night Ahead","label":"FatCat Records","format":"2xLP, Album, Gat","released":2009,"dateAdded":"2018-09-13 20:22:42","boxsetSource":""},
+  {"id":"37532199","release_id":"37532199","artist":"The Twilight Sad","title":"Nobody Wants To Be Here And Nobody Wants To Leave","label":"FatCat Records","format":"LP, Album, RP","released":2018,"dateAdded":"2026-12-05 04:25:30","boxsetSource":""},
+  {"id":"1326382","release_id":"1326382","artist":"The Twilight Sad","title":"Fourteen Autumns & Fifteen Winters","label":"FatCat Records","format":"LP, Album","released":2007,"dateAdded":"2018-01-29 13:14:27","boxsetSource":""},
+  {"id":"4558707","release_id":"4558707","artist":"Frightened Rabbit","title":"Sing The Greys","label":"FatCat Records","format":"LP, Album, RE","released":2013,"dateAdded":"2019-02-28 17:54:30","boxsetSource":""},
+  {"id":"4542886","release_id":"4542886","artist":"Frightened Rabbit","title":"The Midnight Organ Fight: Expanded Edition","label":"FatCat Records","format":"LP, Album, RE + LP, Album, RE","released":2013,"dateAdded":"2018-08-05 12:34:41","boxsetSource":""},
+  {"id":"2177739","release_id":"2177739","artist":"Frightened Rabbit","title":"The Winter Of Mixed Drinks","label":"FatCat Records","format":"LP, Album","released":2010,"dateAdded":"2019-02-28 17:57:54","boxsetSource":""},
+  {"id":"10988044","release_id":"10988044","artist":"Elbow","title":"The Seldom Seen Kid","label":"Fiction Records","format":"2x12\", Album, Rec","released":2008,"dateAdded":"2018-08-05 12:11:37","boxsetSource":""},
+  {"id":"11032723-1","release_id":"11032723","artist":"The Maccabees","title":"Colour It In","label":"Fiction Records","format":"LP, Album (Complete Collection)","released":2007,"dateAdded":"2018-08-05 11:53:29","boxsetSource":"The Maccabees - The Complete Collection"},
+  {"id":"11032723-2","release_id":"11032723","artist":"The Maccabees","title":"Wall of Arms","label":"Fiction Records","format":"LP, Album (Complete Collection)","released":2009,"dateAdded":"2018-08-05 11:53:29","boxsetSource":"The Maccabees - The Complete Collection"},
+  {"id":"11032723-3","release_id":"11032723","artist":"The Maccabees","title":"Given to the Wild","label":"Fiction Records","format":"2xLP, Album (Complete Collection)","released":2012,"dateAdded":"2018-08-05 11:53:29","boxsetSource":"The Maccabees - The Complete Collection"},
+  {"id":"11032723-4","release_id":"11032723","artist":"The Maccabees","title":"Marks to Prove It","label":"Fiction Records","format":"LP, Album (Complete Collection)","released":2015,"dateAdded":"2018-08-05 11:53:29","boxsetSource":"The Maccabees - The Complete Collection"},
+  {"id":"6403221","release_id":"6403221","artist":"Tame Impala","title":"Lonerism","label":"Fiction Records, Caroline Records, Universal Music Group","format":"2xLP, Album, RE","released":2014,"dateAdded":"2019-03-01 15:22:07","boxsetSource":""},
+  {"id":"9001888","release_id":"9001888","artist":"The Cure","title":"Pornography","label":"Fiction Records, Fiction Records, Fiction Records","format":"LP, Album, RE, RM, 180","released":2016,"dateAdded":"2018-09-09 18:22:36","boxsetSource":""},
+  {"id":"236654","release_id":"236654","artist":"The Cure","title":"Three Imaginary Boys","label":"Fiction Records, Fiction Records, Fiction Records","format":"LP, Album","released":1979,"dateAdded":"2019-06-10 18:00:18","boxsetSource":""},
+  {"id":"2289504","release_id":"2289504","artist":"The Cure","title":"Disintegration","label":"Fiction Records, Fiction Records, Polydor, Polydor, Universal Music Catalogue, Universal Music Catalogue","format":"2xLP, Album, RE, RM, 180","released":2010,"dateAdded":"2018-09-09 18:23:46","boxsetSource":""},
+  {"id":"2231044","release_id":"2231044","artist":"Local Natives","title":"Gorilla Manor","label":"Frenchkiss Records","format":"LP, Album","released":2010,"dateAdded":"2018-08-05 13:33:19","boxsetSource":""},
+  {"id":"13319548","release_id":"13319548","artist":"The Antlers","title":"Hospice","label":"Frenchkiss Records, Transgressive Records","format":"2xLP, Album, RE, RM, Whi","released":2019,"dateAdded":"2019-04-26 22:25:49","boxsetSource":""},
+  {"id":"4515229","release_id":"4515229","artist":"French Films","title":"White Orchid","label":"GAEA","format":"LP, Album","released":2013,"dateAdded":"2018-08-05 12:38:33","boxsetSource":""},
+  {"id":"10411974","release_id":"10411974","artist":"Box Car Racer","title":"Box Car Racer","label":"Geffen Records","format":"LP, Album, Ltd, RE, 150","released":2017,"dateAdded":"2018-08-05 10:49:18","boxsetSource":""},
+  {"id":"11400290","release_id":"11400290","artist":"Nirvana","title":"MTV Unplugged In New York","label":"Geffen Records","format":"LP, Album, RE, RM, RP, 180","released":2017,"dateAdded":"2018-08-05 13:55:31","boxsetSource":""},
+  {"id":"1386653","release_id":"1386653","artist":"Simon & Garfunkel","title":"The Concert In Central Park","label":"Geffen Records, Geffen Records, Geffen Records","format":"2xLP, Album, Gat","released":1982,"dateAdded":"2018-09-09 18:03:00","boxsetSource":""},
+  {"id":"9160941","release_id":"9160941","artist":"Blink-182","title":"Enema Of The State","label":"Geffen Records, Universal Music Group International","format":"LP, Album, RE, 180","released":2016,"dateAdded":"2018-08-05 10:35:59","boxsetSource":""},
+  {"id":"9160846","release_id":"9160846","artist":"Blink-182","title":"Take Off Your Pants And Jacket","label":"Geffen Records, Universal Music Group International","format":"LP, Album, RE, 180","released":2016,"dateAdded":"2018-08-05 10:33:49","boxsetSource":""},
+  {"id":"7662819","release_id":"7662819","artist":"Eels","title":"Souljacker","label":"Geffen Records, Universal Music Group International","format":"LP, Album, RE, 180","released":2015,"dateAdded":"2018-08-05 11:52:03","boxsetSource":""},
+  {"id":"7662621","release_id":"7662621","artist":"Eels","title":"Daisies Of The Galaxy","label":"Geffen Records, Universal Music Group International","format":"LP, Album, RE, 180","released":2015,"dateAdded":"2018-08-05 11:51:20","boxsetSource":""},
+  {"id":"7661137","release_id":"7661137","artist":"Eels","title":"Electro-Shock Blues","label":"Geffen Records, Universal Music Group International","format":"2xLP, Album, RE, 180","released":2015,"dateAdded":"2018-08-05 11:50:49","boxsetSource":""},
+  {"id":"7662852","release_id":"7662852","artist":"Eels","title":"Shootenanny!","label":"Geffen Records, Universal Music Group International","format":"LP, Album, RE","released":2015,"dateAdded":"2018-08-05 11:52:40","boxsetSource":""},
+  {"id":"6801839","release_id":"6801839","artist":"Mumford & Sons","title":"Sigh No More","label":"Gentlemen Of The Road","format":"LP, Album, Gat","released":2009,"dateAdded":"2018-08-05 13:40:28","boxsetSource":""},
+  {"id":"10845868","release_id":"10845868","artist":"The Walkmen","title":"You & Me","label":"Gigantic Music","format":"LP, Album","released":2008,"dateAdded":"2018-01-29 13:15:03","boxsetSource":""},
+  {"id":"7981462","release_id":"7981462","artist":"Daughter (2)","title":"Not To Disappear","label":"Glassnote (2)","format":"LP, Album, 180","released":2016,"dateAdded":"2018-08-05 11:30:52","boxsetSource":""},
+  {"id":"4686373","release_id":"4686373","artist":"Daughter (2)","title":"If You Leave","label":"Glassnote (2)","format":"LP, Album","released":2013,"dateAdded":"2018-08-05 11:30:27","boxsetSource":""},
+  {"id":"1806684","release_id":"1806684","artist":"Phoenix","title":"Wolfgang Amadeus Phoenix","label":"Glassnote (2), Loyauté","format":"LP, Album","released":2009,"dateAdded":"2018-08-05 14:05:55","boxsetSource":""},
+  {"id":"10147986","release_id":"10147986","artist":"Portishead","title":"Dummy","label":"Go! Beat, Go! Beat","format":"LP, Album, RE, 180","released":2017,"dateAdded":"2018-09-13 20:01:00","boxsetSource":""},
+  {"id":"702973","release_id":"702973","artist":"Death Cab For Cutie","title":"Transatlanticism","label":"Grand Hotel Van Cleef, Grand Hotel Van Cleef, Barsuk Records","format":"2xLP, Album","released":2003,"dateAdded":"2018-08-05 11:33:25","boxsetSource":""},
+  {"id":"6139721","release_id":"6139721","artist":"The Gaslight Anthem","title":"Sink Or Swim","label":"Gunner Records","format":"LP, Album, RP, Whi","released":2014,"dateAdded":"2018-09-09 18:27:39","boxsetSource":""},
+  {"id":"6739150","release_id":"6739150","artist":"The Slow Show","title":"White Water","label":"Haldern Pop Recordings","format":"LP, Album","released":2015,"dateAdded":"2018-09-13 20:19:26","boxsetSource":""},
+  {"id":"6563433","release_id":"6563433","artist":"Together Pangea","title":"Badillac","label":"Harvest","format":"LP, Gat","released":2014,"dateAdded":"2018-10-08 18:45:07","boxsetSource":""},
+  {"id":"3562281","release_id":"3562281","artist":"Pink Floyd","title":"Wish You Were Here","label":"Harvest","format":"LP, Album, RE","released":0,"dateAdded":"2018-09-13 19:57:13","boxsetSource":""},
+  {"id":"457025","release_id":"457025","artist":"Pink Floyd","title":"The Dark Side Of The Moon","label":"Harvest, Harvest, Harvest","format":"LP, Album, RE, RM, 180","released":2003,"dateAdded":"2018-09-09 17:59:52","boxsetSource":""},
+  {"id":"28186738","release_id":"28186738","artist":"Aretha Franklin","title":"Live In Cologne May ‘68","label":"History Of Soul","format":"LP, Album, Mono, Unofficial","released":2023,"dateAdded":"2026-11-01 04:52:44","boxsetSource":""},
+  {"id":"8312002","release_id":"8312002","artist":"Burial","title":"Untrue","label":"Hyperdub","format":"2x12\", Album, RE, 180","released":2016,"dateAdded":"2018-12-09 10:00:56","boxsetSource":""},
+  {"id":"3653591","release_id":"3653591","artist":"Alt-J","title":"An Awesome Wave","label":"Infectious Music","format":"LP, Album, Whi","released":2012,"dateAdded":"2018-08-05 10:20:40","boxsetSource":""},
+  {"id":"2925459","release_id":"2925459","artist":"Cloud Control","title":"Bliss Release","label":"Infectious Records","format":"LP, Album","released":2011,"dateAdded":"2019-10-19 12:44:08","boxsetSource":""},
+  {"id":"8486806","release_id":"8486806","artist":"RY X","title":"Dawn","label":"Infectious Records","format":"LP, Album, Gat","released":2016,"dateAdded":"2018-09-13 20:17:38","boxsetSource":""},
+  {"id":"13981341","release_id":"13981341","artist":"The Temper Trap","title":"Conditions","label":"Infectious Records, Liberation Music","format":"LP, Album, Ltd, RE, Whi","released":2019,"dateAdded":"2019-09-15 13:10:13","boxsetSource":""},
+  {"id":"3154151","release_id":"3154151","artist":"Ben Howard (2)","title":"Every Kingdom","label":"Island Records","format":"LP, Album, RP","released":2015,"dateAdded":"2018-08-05 10:30:23","boxsetSource":""},
+  {"id":"38211069","release_id":"38211069","artist":"Westside Cowboy","title":"It Goes On","label":"Island Records","format":"LP, Album","released":2026,"dateAdded":"2026-10-06 09:02:30","boxsetSource":""},
+  {"id":"1134107","release_id":"1134107","artist":"Cat Stevens","title":"Teaser And The Firecat","label":"Island Records","format":"LP, Album, Gat","released":1971,"dateAdded":"2018-08-05 10:57:48","boxsetSource":""},
+  {"id":"8564231","release_id":"8564231","artist":"The Killers","title":"Hot Fuss","label":"Island Records, Universal Music Catalogue","format":"LP, Album, RE, 180","released":2016,"dateAdded":"2018-09-09 18:31:53","boxsetSource":""},
+  {"id":"11276608","release_id":"11276608","artist":"The Killers","title":"Sam's Town","label":"Island Records, Universal Music Group","format":"LP, Album, RE","released":2017,"dateAdded":"2018-12-22 11:20:41","boxsetSource":""},
+  {"id":"36358972","release_id":"36358972","artist":"PVA","title":"No More Like This","label":"It's All For Fun","format":"LP, Album","released":2026,"dateAdded":"2026-08-22 02:05:06","boxsetSource":""},
+  {"id":"4314433","release_id":"4314433","artist":"Chromatics","title":"Kill For Love","label":"Italians Do It Better","format":"2xLP, Album, Ltd, RP, Blu","released":2013,"dateAdded":"2018-08-05 11:03:11","boxsetSource":""},
+  {"id":"1610236","release_id":"1610236","artist":"Bon Iver","title":"Blood Bank","label":"Jagjaguwar","format":"12\", EP","released":2009,"dateAdded":"2018-08-05 10:47:56","boxsetSource":""},
+  {"id":"4867518","release_id":"4867518","artist":"Volcano Choir","title":"Repave","label":"Jagjaguwar","format":"LP, Album","released":2013,"dateAdded":"2018-10-08 19:30:51","boxsetSource":""},
+  {"id":"12437509","release_id":"12437509","artist":"Big Red Machine (2)","title":"Big Red Machine","label":"Jagjaguwar, 37d03d","format":"LP, Album","released":2018,"dateAdded":"2018-12-05 19:25:51","boxsetSource":""},
+  {"id":"9150523","release_id":"9150523","artist":"Bon Iver","title":"22, A Million","label":"Jagjaguwar, Jagjaguwar","format":"LP, Album","released":2016,"dateAdded":"2018-08-05 10:47:24","boxsetSource":""},
+  {"id":"6164765","release_id":"6164765","artist":"Belle & Sebastian","title":"If You're Feeling Sinister","label":"Jeepster Recordings","format":"LP, Album, RE","released":2014,"dateAdded":"2018-08-05 10:29:45","boxsetSource":""},
+  {"id":"519567","release_id":"519567","artist":"Editors","title":"The Back Room","label":"Kitchenware Records","format":"LP, Album, Gat","released":2005,"dateAdded":"2018-08-05 11:48:47","boxsetSource":""},
+  {"id":"3206175","release_id":"3206175","artist":"Sigur Rós","title":"Inni","label":"Krúnk","format":"3xLP, Album, 180 + 2xCD, Album + DVD-V, PAL, 5.1 +","released":2011,"dateAdded":"2018-01-29 13:27:01","boxsetSource":""},
+  {"id":"35090426","release_id":"35090426","artist":"Sigur Rós","title":"Takk...","label":"Krúnk, Krúnk","format":"3xLP, Album, Bioplastic, RE, RM, 20t","released":2025,"dateAdded":"2025-11-01 01:18:44","boxsetSource":""},
+  {"id":"3107863","release_id":"3107863","artist":"The Killers","title":"Hot Fuss","label":"Lizard King Records (2)","format":"LP, Album, Unofficial,  Tu","released":2011,"dateAdded":"2018-09-09 18:34:29","boxsetSource":""},
+  {"id":"1599368","release_id":"1599368","artist":"Interpol","title":"Turn On The Bright Lights","label":"Matador","format":"LP, Album, RE, 180","released":2007,"dateAdded":"2018-08-05 12:55:31","boxsetSource":""},
+  {"id":"10058123","release_id":"10058123","artist":"Interpol","title":"Antics","label":"Matador","format":"LP, Album, RE","released":0,"dateAdded":"2018-08-05 12:58:01","boxsetSource":""},
+  {"id":"4082247","release_id":"4082247","artist":"Interpol","title":"Turn On The Bright Lights","label":"Matador","format":"LP, Album, RE, RM + LP, Comp + DVD + Dlx, Ltd, Ten","released":2012,"dateAdded":"2018-10-16 14:32:11","boxsetSource":""},
+  {"id":"8797601","release_id":"8797601","artist":"Car Seat Headrest","title":"Teens Of Denial","label":"Matador","format":"2xLP, Album","released":2016,"dateAdded":"2018-08-05 11:00:54","boxsetSource":""},
+  {"id":"10442613","release_id":"10442613","artist":"Spoon","title":"Hot Thoughts","label":"Matador","format":"LP, Album","released":2017,"dateAdded":"2018-09-09 18:09:52","boxsetSource":""},
+  {"id":"12704594","release_id":"12704594","artist":"Boygenius","title":"Boygenius","label":"Matador","format":"12\", EP","released":2018,"dateAdded":"2019-02-19 19:43:31","boxsetSource":""},
+  {"id":"15480812","release_id":"15480812","artist":"Perfume Genius","title":"Set My Heart On Fire Immediately","label":"Matador","format":"2xLP, Album","released":2020,"dateAdded":"2025-06-23 11:13:29","boxsetSource":""},
+  {"id":"9680676","release_id":"9680676","artist":"Portishead","title":"Third","label":"Mercury","format":"2xLP, Album, RE, Gat","released":2017,"dateAdded":"2018-12-12 09:59:55","boxsetSource":""},
+  {"id":"12018737","release_id":"12018737","artist":"Noah And The Whale","title":"The First Days Of Spring","label":"Mercury","format":"LP, Album, RE","released":2018,"dateAdded":"2019-04-26 22:25:27","boxsetSource":""},
+  {"id":"4336877","release_id":"4336877","artist":"Ólafur Arnalds","title":"For Now I Am Winter","label":"Mercury Classics","format":"LP, Album, 180","released":2013,"dateAdded":"2018-12-22 11:21:24","boxsetSource":""},
+  {"id":"15987546","release_id":"15987546","artist":"Neutral Milk Hotel","title":"In The Aeroplane Over The Sea","label":"Merge Records","format":"LP, Album, RE, Gat","released":2020,"dateAdded":"2025-11-07 10:13:36","boxsetSource":""},
+  {"id":"1032674","release_id":"1032674","artist":"Spoon","title":"Ga Ga Ga Ga Ga","label":"Merge Records","format":"LP, Album","released":2007,"dateAdded":"2018-09-09 18:08:46","boxsetSource":""},
+  {"id":"11643589","release_id":"11643589","artist":"Titus Andronicus","title":"A Productive Cough","label":"Merge Records","format":"LP, Album","released":2018,"dateAdded":"2025-06-23 11:10:41","boxsetSource":""},
+  {"id":"10416883","release_id":"10416883","artist":"London Grammar","title":"Truth Is A Beautiful Thing","label":"Metal & Dust, Ministry Of Sound, Sony Music","format":"LP, Album","released":2017,"dateAdded":"2018-08-13 13:05:23","boxsetSource":""},
+  {"id":"2503711","release_id":"2503711","artist":"Bombay Bicycle Club","title":"Flaws","label":"Mmm...Records, Universal Records","format":"LP, Album","released":2010,"dateAdded":"2018-08-05 10:42:56","boxsetSource":""},
+  {"id":"3244766","release_id":"3244766","artist":"DJ Shadow","title":"Endtroducing...","label":"Mo Wax, Island Records, Universal Music Group International","format":"2xLP, Album, RE, 180","released":2011,"dateAdded":"2018-10-08 17:47:46","boxsetSource":""},
+  {"id":"8032695","release_id":"8032695","artist":"Death Cab For Cutie","title":"Plans","label":"Music On Vinyl","format":"2xLP, Album, RE, 180","released":2016,"dateAdded":"2018-08-05 11:33:49","boxsetSource":""},
+  {"id":"3020028","release_id":"3020028","artist":"Slowdive","title":"Souvlaki","label":"Music On Vinyl","format":"LP, Album, RE, 180","released":2011,"dateAdded":"2018-12-22 11:19:49","boxsetSource":""},
+  {"id":"2048673","release_id":"2048673","artist":"Jeff Buckley","title":"Grace","label":"Music On Vinyl, Columbia","format":"LP, Album, RE, RP, 180","released":2009,"dateAdded":"2018-08-05 13:06:52","boxsetSource":""},
+  {"id":"7006140","release_id":"7006140","artist":"Paul Simon","title":"Graceland","label":"Music On Vinyl, Legacy","format":"LP, Album, RE, RM, 180","released":2015,"dateAdded":"2018-08-05 14:01:09","boxsetSource":""},
+  {"id":"4165176","release_id":"4165176","artist":"A Place To Bury Strangers","title":"Exploding Head","label":"Mute","format":"LP, Album","released":2009,"dateAdded":"2018-01-29 13:10:02","boxsetSource":""},
+  {"id":"2785026","release_id":"2785026","artist":"Josh Pearson","title":"Last Of The Country Gentlemen","label":"Mute","format":"2xLP, Album + CD, Album","released":2011,"dateAdded":"2018-08-05 13:09:40","boxsetSource":""},
+  {"id":"9758521","release_id":"9758521","artist":"Lift To Experience","title":"The Texas-Jerusalem Crossroads","label":"Mute","format":"LP, Blu + LP, Red + Album, RE, RM","released":2017,"dateAdded":"2018-08-05 13:32:44","boxsetSource":""},
+  {"id":"6706752","release_id":"6706752","artist":"Nick Cave & The Bad Seeds","title":"The Boatman's Call","label":"Mute, BMG","format":"LP, Album, RE","released":2015,"dateAdded":"2018-12-14 10:52:28","boxsetSource":""},
+  {"id":"25205923","release_id":"25205923","artist":"Liars","title":"Drum's Not Dead","label":"Mute, Mute","format":"LP, Album, Ltd, RE, Col","released":2022,"dateAdded":"2025-06-23 11:49:26","boxsetSource":""},
+  {"id":"5679893","release_id":"5679893","artist":"Swans","title":"To Be Kind","label":"Mute, Young God Records","format":"3xLP, Album","released":2014,"dateAdded":"2018-09-09 18:19:28","boxsetSource":""},
+  {"id":"27205341","release_id":"27205341","artist":"Swans","title":"The Beggar","label":"Mute, Young God Records","format":"2xLP, Album","released":2023,"dateAdded":"2025-06-23 11:15:37","boxsetSource":""},
+  {"id":"3187666","release_id":"3187666","artist":"M83","title":"Hurry Up, We're Dreaming.","label":"Naïve","format":"2xLP, Album, 180","released":2011,"dateAdded":"2018-12-05 17:15:36","boxsetSource":""},
+  {"id":"7785948","release_id":"7785948","artist":"M83","title":"Saturdays = Youth","label":"Naïve","format":"2xLP, Album, RE","released":2015,"dateAdded":"2020-12-17 00:14:16","boxsetSource":""},
+  {"id":"6093800","release_id":"6093800","artist":"M83","title":"M83","label":"Naïve, Naïve","format":"2xLP, Album, RE + CD, Album, RE","released":2014,"dateAdded":"2018-08-05 13:44:38","boxsetSource":""},
+  {"id":"37958661","release_id":"37958661","artist":"Black Country, New Road","title":"For The First Time","label":"Ninja Tune","format":"LP, Album, VDP","released":2026,"dateAdded":"2026-11-01 07:52:20","boxsetSource":""},
+  {"id":"26890124","release_id":"26890124","artist":"Black Country, New Road","title":"Live At Bush Hall","label":"Ninja Tune","format":"LP, Album","released":2023,"dateAdded":"2025-06-23 11:50:40","boxsetSource":""},
+  {"id":"2946107","release_id":"2946107","artist":"Fink","title":"Perfect Darkness","label":"Ninja Tune, Embargo Management","format":"LP, Album, Ltd, Gat","released":2011,"dateAdded":"2018-08-05 12:28:35","boxsetSource":""},
+  {"id":"33017160","release_id":"33017160","artist":"Wilco","title":"Yankee Hotel Foxtrot","label":"Nonesuch, Nonesuch","format":"2xLP, Album, Ltd, RE, RM","released":2022,"dateAdded":"2026-02-11 00:17:52","boxsetSource":""},
+  {"id":"24117302","release_id":"24117302","artist":"Unwound","title":"Live Leaves","label":"Numero Group","format":"2xLP, Album, RE, Ash","released":2022,"dateAdded":"2023-03-14 14:52:49","boxsetSource":""},
+  {"id":"38503977","release_id":"38503977","artist":"M83","title":"I Wrote You A Letter","label":"Other Suns, Other Suns, Believe Recordings, Believe Recordings","format":"LP, Album, Bla","released":2026,"dateAdded":"2026-10-06 09:02:06","boxsetSource":""},
+  {"id":"6593918","release_id":"6593918","artist":"Coldplay","title":"Parachutes","label":"Parlophone","format":"LP, Album, RE, RP, 180","released":0,"dateAdded":"2018-08-05 11:11:35","boxsetSource":""},
+  {"id":"10636908","release_id":"10636908","artist":"Daft Punk","title":"Human After All","label":"Parlophone","format":"2xLP, Album, RE, Gat","released":2014,"dateAdded":"2018-08-05 11:25:59","boxsetSource":""},
+  {"id":"2120097","release_id":"2120097","artist":"The Beatles","title":"Beatles' Greatest","label":"Parlophone, Odeon","format":"LP, Comp","released":0,"dateAdded":"2026-09-02 11:46:59","boxsetSource":""},
+  {"id":"7266689","release_id":"7266689","artist":"Coldplay","title":"A Rush Of Blood To The Head","label":"Parlophone, Parlophone","format":"LP, Album, RE, 180","released":2013,"dateAdded":"2018-08-05 11:07:38","boxsetSource":""},
+  {"id":"6880569","release_id":"6880569","artist":"Gorillaz","title":"Gorillaz","label":"Parlophone, Parlophone, Parlophone","format":"2xLP, Album, RE, Gat","released":2015,"dateAdded":"2019-02-25 19:03:54","boxsetSource":""},
+  {"id":"7495479","release_id":"7495479","artist":"Craig Finn","title":"Faith In The Future","label":"Partisan Records","format":"LP, Album","released":2015,"dateAdded":"2018-08-05 11:15:20","boxsetSource":""},
+  {"id":"13074592","release_id":"13074592","artist":"Cigarettes After Sex","title":"Cigarettes After Sex","label":"Partisan Records","format":"LP, Album","released":2017,"dateAdded":"2019-02-20 17:34:47","boxsetSource":""},
+  {"id":"12360781","release_id":"12360781","artist":"Idles","title":"Brutalism","label":"Partisan Records","format":"LP, Album, RE, RM","released":2018,"dateAdded":"2019-03-01 15:25:33","boxsetSource":""},
+  {"id":"12641893","release_id":"12641893","artist":"Idles","title":"Joy As An Act Of Resistance","label":"Partisan Records","format":"LP, Album","released":2018,"dateAdded":"2018-12-09 11:24:19","boxsetSource":""},
+  {"id":"5681803","release_id":"5681803","artist":"Sylvan Esso","title":"Sylvan Esso","label":"Partisan Records, Trekky Records","format":"LP, Album","released":2014,"dateAdded":"2018-09-09 18:20:18","boxsetSource":""},
+  {"id":"784666","release_id":"784666","artist":"Wim Sonneveld","title":"Story Presenteert: De Beste Van Wim Sonneveld","label":"Philips","format":"LP, Comp, Club","released":1974,"dateAdded":"2018-10-08 19:34:21","boxsetSource":""},
+  {"id":"12374163","release_id":"12374163","artist":"Editors","title":"An End Has A Start","label":"Play It Again Sam","format":"LP, Album, RE, RP","released":2018,"dateAdded":"2018-12-08 10:32:39","boxsetSource":""},
+  {"id":"20783035","release_id":"20783035","artist":"Other Lives","title":"Tamer Animals","label":"Play It Again Sam","format":"LP, Album, Ltd, RE, Pin","released":2021,"dateAdded":"2025-06-23 11:47:17","boxsetSource":""},
+  {"id":"29086195","release_id":"29086195","artist":"Balthazar (6)","title":"Applause","label":"Play It Again Sam","format":"LP, Album, RE, RP, Whi","released":2023,"dateAdded":"2026-02-19 00:41:56","boxsetSource":""},
+  {"id":"4462465","release_id":"4462465","artist":"Lord Huron","title":"Lonesome Dreams","label":"Play It Again Sam, Play It Again Sam, IAmSound Records","format":"LP, Album, 180","released":2013,"dateAdded":"2018-08-05 13:35:11","boxsetSource":""},
+  {"id":"16463064","release_id":"16463064","artist":"Elbow","title":"Cast Of Thousands","label":"Polydor","format":"LP, Album, RE, RM, Gat","released":2020,"dateAdded":"2025-06-23 11:56:10","boxsetSource":""},
+  {"id":"4424525","release_id":"4424525","artist":"James Last","title":"Tulpen Uit Amsterdam","label":"Polydor","format":"LP, Album, Gat","released":1975,"dateAdded":"2024-08-27 04:59:04","boxsetSource":""},
+  {"id":"12388091","release_id":"12388091","artist":"Michael Kiwanuka","title":"Home Again","label":"Polydor, Communion Records (2)","format":"LP, Album, RE","released":2016,"dateAdded":"2018-12-20 19:02:42","boxsetSource":""},
+  {"id":"221469","release_id":"221469","artist":"The Cure","title":"Seventeen Seconds","label":"Polydor, Fiction Records","format":"LP, Album","released":1980,"dateAdded":"2019-06-10 17:50:29","boxsetSource":""},
+  {"id":"16462860","release_id":"16462860","artist":"Elbow","title":"Leaders Of The Free World","label":"Polydor, Polydor, UMC","format":"LP, Album, RE, Gat","released":2020,"dateAdded":"2025-06-23 11:56:52","boxsetSource":""},
+  {"id":"972193","release_id":"972193","artist":"Feist","title":"The Reminder","label":"Polydor, Universal Music France","format":"LP, Album, Whi","released":2007,"dateAdded":"2018-09-22 15:27:14","boxsetSource":""},
+  {"id":"7325280","release_id":"7325280","artist":"Frank Turner","title":"Positive Songs For Negative People","label":"Polydor, Xtra Mile Recordings","format":"LP, Album, Ltd, Pic","released":2015,"dateAdded":"2018-08-13 13:06:00","boxsetSource":""},
+  {"id":"3641367","release_id":"3641367","artist":"Japandroids","title":"Celebration Rock","label":"Polyvinyl Record Company","format":"LP, Album, Whi","released":2012,"dateAdded":"2018-08-05 13:02:53","boxsetSource":""},
+  {"id":"1995189","release_id":"1995189","artist":"Japandroids","title":"Post-Nothing","label":"Polyvinyl Record Company, Unfamiliar Records","format":"LP, Album, Gat","released":2009,"dateAdded":"2018-08-05 13:01:57","boxsetSource":""},
+  {"id":"5887223","release_id":"5887223","artist":"Fink","title":"Hard Believer","label":"R'COUP'D","format":"2xLP, Album, 180","released":2014,"dateAdded":"2018-08-05 12:28:21","boxsetSource":""},
+  {"id":"3458672","release_id":"3458672","artist":"Dry The River","title":"Shallow Bed","label":"RCA","format":"2xLP, Album, Ltd","released":2012,"dateAdded":"2019-01-04 03:21:51","boxsetSource":""},
+  {"id":"667892","release_id":"667892","artist":"The Strokes","title":"Is This It","label":"RCA, RCA","format":"LP, Album, Gat","released":2001,"dateAdded":"2018-09-13 20:20:26","boxsetSource":""},
+  {"id":"6984519","release_id":"6984519","artist":"Lou Reed","title":"Rock N Roll Animal","label":"RCA, RCA","format":"LP, Album, RE, Gat","released":0,"dateAdded":"2019-06-10 13:29:43","boxsetSource":""},
+  {"id":"11224185","release_id":"11224185","artist":"Lou Reed","title":"Transformer","label":"RCA, RCA Victor","format":"LP, Album, RE, RM","released":2017,"dateAdded":"2018-10-08 17:22:20","boxsetSource":""},
+  {"id":"1068678","release_id":"1068678","artist":"The Walkmen","title":"Bows + Arrows","label":"Record Collection","format":"LP, Album","released":2004,"dateAdded":"2018-09-13 20:26:52","boxsetSource":""},
+  {"id":"4049823","release_id":"4049823","artist":"Fleetwood Mac","title":"Rumours","label":"Reprise Records","format":"LP, Album, RE","released":2011,"dateAdded":"2018-08-05 12:30:44","boxsetSource":""},
+  {"id":"7630567","release_id":"7630567","artist":"The Weeknd","title":"House Of Balloons","label":"Republic Records","format":"2xLP, Mixtape, RE","released":2015,"dateAdded":"2018-09-13 20:32:46","boxsetSource":""},
+  {"id":"3175246-1","release_id":"3175246","artist":"The Smiths","title":"The Smiths","label":"Rhino Records (2)","format":"LP, Album (Complete Boxset)","released":1984,"dateAdded":"2018-01-29 13:12:49","boxsetSource":"The Smiths - Complete"},
+  {"id":"3175246-2","release_id":"3175246","artist":"The Smiths","title":"Hatful of Hollow","label":"Rhino Records (2)","format":"LP, Comp (Complete Boxset)","released":1984,"dateAdded":"2018-01-29 13:12:49","boxsetSource":"The Smiths - Complete"},
+  {"id":"3175246-3","release_id":"3175246","artist":"The Smiths","title":"Meat Is Murder","label":"Rhino Records (2)","format":"LP, Album (Complete Boxset)","released":1985,"dateAdded":"2018-01-29 13:12:49","boxsetSource":"The Smiths - Complete"},
+  {"id":"3175246-4","release_id":"3175246","artist":"The Smiths","title":"The Queen Is Dead","label":"Rhino Records (2)","format":"LP, Album (Complete Boxset)","released":1986,"dateAdded":"2018-01-29 13:12:49","boxsetSource":"The Smiths - Complete"},
+  {"id":"3175246-5","release_id":"3175246","artist":"The Smiths","title":"The World Won't Listen","label":"Rhino Records (2)","format":"2xLP, Comp (Complete Boxset)","released":1987,"dateAdded":"2018-01-29 13:12:49","boxsetSource":"The Smiths - Complete"},
+  {"id":"3175246-6","release_id":"3175246","artist":"The Smiths","title":"Louder Than Bombs","label":"Rhino Records (2)","format":"2xLP, Comp (Complete Boxset)","released":1987,"dateAdded":"2018-01-29 13:12:49","boxsetSource":"The Smiths - Complete"},
+  {"id":"3175246-7","release_id":"3175246","artist":"The Smiths","title":"Strangeways, Here We Come","label":"Rhino Records (2)","format":"LP, Album (Complete Boxset)","released":1987,"dateAdded":"2018-01-29 13:12:49","boxsetSource":"The Smiths - Complete"},
+  {"id":"3175246-8","release_id":"3175246","artist":"The Smiths","title":"Rank","label":"Rhino Records (2)","format":"LP, Live (Complete Boxset)","released":1988,"dateAdded":"2018-01-29 13:12:49","boxsetSource":"The Smiths - Complete"},
+  {"id":"7173475","release_id":"7173475","artist":"Joy Division","title":"Unknown Pleasures","label":"Rhino Records (2), Factory","format":"LP, Album, RE, RM, 180","released":2015,"dateAdded":"2018-08-05 13:13:51","boxsetSource":""},
+  {"id":"1163915","release_id":"1163915","artist":"Joy Division","title":"Closer","label":"Rhino Records (2), Factory, Factory, London Records","format":"LP, Album, RE, RM, Bla","released":2007,"dateAdded":"2018-08-05 13:12:14","boxsetSource":""},
+  {"id":"4210478","release_id":"4210478","artist":"Various","title":"Juno (Music From The Motion Picture)","label":"Rhino Records (2), Fox Music, Fox Searchlight Pictures","format":"LP, Comp, Ltd","released":2007,"dateAdded":"2018-10-08 20:05:43","boxsetSource":""},
+  {"id":"7327521-1","release_id":"7327521","artist":"The Replacements","title":"Sorry Ma, Forgot to Take Out the Trash","label":"Rhino Records (2), Rhino Records (2)","format":"LP, Album (Twin/Tone Years)","released":1981,"dateAdded":"2018-09-05 06:57:01","boxsetSource":"The Replacements - The Twin/Tone Years"},
+  {"id":"7327521-2","release_id":"7327521","artist":"The Replacements","title":"Stink","label":"Rhino Records (2), Rhino Records (2)","format":"12\", MiniAlbum (Twin/Tone Years)","released":1982,"dateAdded":"2018-09-05 06:57:01","boxsetSource":"The Replacements - The Twin/Tone Years"},
+  {"id":"7327521-3","release_id":"7327521","artist":"The Replacements","title":"Hootenanny","label":"Rhino Records (2), Rhino Records (2)","format":"LP, Album (Twin/Tone Years)","released":1983,"dateAdded":"2018-09-05 06:57:01","boxsetSource":"The Replacements - The Twin/Tone Years"},
+  {"id":"7327521-4","release_id":"7327521","artist":"The Replacements","title":"Let It Be","label":"Rhino Records (2), Rhino Records (2)","format":"LP, Album (Twin/Tone Years)","released":1984,"dateAdded":"2018-09-05 06:57:01","boxsetSource":"The Replacements - The Twin/Tone Years"},
+  {"id":"2606952","release_id":"2606952","artist":"Kanye West","title":"My Beautiful Dark Twisted Fantasy","label":"Roc-A-Fella Records","format":"3xLP, Album, Ltd, Uni","released":2010,"dateAdded":"2018-08-05 13:15:43","boxsetSource":""},
+  {"id":"233445","release_id":"233445","artist":"Kanye West","title":"The College Dropout","label":"Roc-A-Fella Records, Hustle., Handprint Entertainment","format":"2xLP, Album","released":2004,"dateAdded":"2018-08-05 13:14:56","boxsetSource":""},
+  {"id":"36920832","release_id":"36920832","artist":"The Twilight Sad","title":"It's The Long Goodbye","label":"Rock Action Records","format":"LP, Album","released":2026,"dateAdded":"2026-11-04 11:16:13","boxsetSource":""},
+  {"id":"2408503","release_id":"2408503","artist":"Mogwai","title":"Special Moves","label":"Rock Action Records","format":"3xLP, Album + CD, Album + DVD + Box, Ltd","released":2010,"dateAdded":"2018-01-29 13:28:57","boxsetSource":""},
+  {"id":"34130629","release_id":"34130629","artist":"Caroline (48)","title":"Caroline 2","label":"Rough Trade","format":"LP, Album","released":2025,"dateAdded":"2025-10-12 06:59:43","boxsetSource":""},
+  {"id":"6079296","release_id":"6079296","artist":"The Libertines","title":"The Libertines","label":"Rough Trade","format":"LP, Album, RE","released":2014,"dateAdded":"2018-10-08 17:39:11","boxsetSource":""},
+  {"id":"36449109","release_id":"36449109","artist":"Mandy, Indiana","title":"URGH","label":"Sacred Bones Records","format":"LP, Album","released":2026,"dateAdded":"2026-09-09 12:19:48","boxsetSource":""},
+  {"id":"9215911-1","release_id":"9215911","artist":"Bright Eyes","title":"Fevers and Mirrors","label":"Saddle Creek","format":"2xLP, Album (Studio Albums Boxset)","released":2000,"dateAdded":"2018-08-05 10:51:30","boxsetSource":"Bright Eyes - The Studio Albums 2000-2011"},
+  {"id":"9215911-2","release_id":"9215911","artist":"Bright Eyes","title":"Lifted or The Story Is in the Soil, Keep Your Ear to the Ground","label":"Saddle Creek","format":"2xLP, Album (Studio Albums Boxset)","released":2002,"dateAdded":"2018-08-05 10:51:30","boxsetSource":"Bright Eyes - The Studio Albums 2000-2011"},
+  {"id":"9215911-3","release_id":"9215911","artist":"Bright Eyes","title":"I'm Wide Awake, It's Morning","label":"Saddle Creek","format":"LP, Album (Studio Albums Boxset)","released":2005,"dateAdded":"2018-08-05 10:51:30","boxsetSource":"Bright Eyes - The Studio Albums 2000-2011"},
+  {"id":"9215911-4","release_id":"9215911","artist":"Bright Eyes","title":"Digital Ash in a Digital Urn","label":"Saddle Creek","format":"LP, Album (Studio Albums Boxset)","released":2005,"dateAdded":"2018-08-05 10:51:30","boxsetSource":"Bright Eyes - The Studio Albums 2000-2011"},
+  {"id":"9215911-5","release_id":"9215911","artist":"Bright Eyes","title":"Cassadaga","label":"Saddle Creek","format":"2xLP, Album (Studio Albums Boxset)","released":2007,"dateAdded":"2018-08-05 10:51:30","boxsetSource":"Bright Eyes - The Studio Albums 2000-2011"},
+  {"id":"9215911-6","release_id":"9215911","artist":"Bright Eyes","title":"The People's Key","label":"Saddle Creek","format":"LP, Album (Studio Albums Boxset)","released":2011,"dateAdded":"2018-08-05 10:51:30","boxsetSource":"Bright Eyes - The Studio Albums 2000-2011"},
+  {"id":"14285355","release_id":"14285355","artist":"Big Thief","title":"Capacity","label":"Saddle Creek","format":"LP, Album","released":2017,"dateAdded":"2025-06-23 11:45:56","boxsetSource":""},
+  {"id":"569037","release_id":"569037","artist":"Bright Eyes","title":"Lua","label":"Saddle Creek Europe","format":"7\", Single","released":2004,"dateAdded":"2022-11-09 04:44:02","boxsetSource":""},
+  {"id":"7477933","release_id":"7477933","artist":"Patrick Watson (2)","title":"Close To Paradise","label":"Secret City Records","format":"2xLP, Album, Dlx, RE, Gat","released":2015,"dateAdded":"2018-08-05 14:00:06","boxsetSource":""},
+  {"id":"2144319","release_id":"2144319","artist":"Patrick Watson (2)","title":"Wooden Arms","label":"Secret City Records","format":"LP, Album, Gat","released":2009,"dateAdded":"2018-08-05 14:00:26","boxsetSource":""},
+  {"id":"15529194","release_id":"15529194","artist":"The War On Drugs","title":"Slave Ambient","label":"Secretly Canadian","format":"2x12\", Album, RP","released":0,"dateAdded":"2026-01-02 10:18:39","boxsetSource":""},
+  {"id":"5311255","release_id":"5311255","artist":"Damien Jurado","title":"Brothers And Sisters Of The Eternal Son","label":"Secretly Canadian","format":"LP, Album","released":2014,"dateAdded":"2026-11-11 05:05:09","boxsetSource":""},
+  {"id":"5507165","release_id":"5507165","artist":"The War On Drugs","title":"Lost In The Dream","label":"Secretly Canadian","format":"2xLP, Album","released":2014,"dateAdded":"2018-09-13 20:30:57","boxsetSource":""},
+  {"id":"6897859","release_id":"6897859","artist":"Suuns + Jerusalem In My Heart","title":"Suuns + Jerusalem In My Heart","label":"Secretly Canadian","format":"LP, Album","released":2015,"dateAdded":"2018-09-09 18:14:38","boxsetSource":""},
+  {"id":"8430287","release_id":"8430287","artist":"Suuns","title":"Hold/Still","label":"Secretly Canadian","format":"LP, Album","released":2016,"dateAdded":"2018-09-09 18:14:25","boxsetSource":""},
+  {"id":"1557791","release_id":"1557791","artist":"The Gaslight Anthem","title":"The '59 Sound","label":"SideOneDummy Records","format":"LP, Album","released":2008,"dateAdded":"2018-09-09 18:24:43","boxsetSource":""},
+  {"id":"6808755","release_id":"6808755","artist":"The Replacements","title":"Pleased to Meet Me","label":"Sire, Sire","format":"LP, Album","released":1988,"dateAdded":"2018-09-13 20:18:47","boxsetSource":""},
+  {"id":"12646433","release_id":"12646433","artist":"Glasvegas","title":"Glasvegas","label":"Sony Music, Columbia","format":"LP, Album, RE","released":2018,"dateAdded":"2019-08-21 12:33:35","boxsetSource":""},
+  {"id":"11212033","release_id":"11212033","artist":"Arcade Fire","title":"Funeral","label":"Sony Music, Rough Trade","format":"LP, Album, RE, 180","released":2017,"dateAdded":"2018-12-02 20:47:16","boxsetSource":""},
+  {"id":"2798033","release_id":"2798033","artist":"AIR","title":"Moon Safari","label":"Source, Virgin","format":"LP, Album","released":1998,"dateAdded":"2018-08-05 10:03:03","boxsetSource":""},
+  {"id":"702327","release_id":"702327","artist":"Phoenix","title":"It's Never Been Like That","label":"Source, Virgin","format":"LP, Album","released":2006,"dateAdded":"2018-08-05 14:06:44","boxsetSource":""},
+  {"id":"2860114","release_id":"2860114","artist":"EMA (4)","title":"Past Life Martyred Saints","label":"Souterrain Transmissions","format":"LP, Album","released":2011,"dateAdded":"2018-08-05 12:13:38","boxsetSource":""},
+  {"id":"3311222","release_id":"3311222","artist":"The Walkmen","title":"Everyone Who Pretended To Like Me Is Gone","label":"Startime International","format":"LP, Album, Ltd, RE","released":2011,"dateAdded":"2018-09-13 20:26:29","boxsetSource":""},
+  {"id":"35035199","release_id":"35035199","artist":"Mulatu Astatke","title":"Mulatu Plays Mulatu","label":"Strut","format":"LP, Album","released":2025,"dateAdded":"2025-10-12 06:44:24","boxsetSource":""},
+  {"id":"12514142","release_id":"12514142","artist":"Low","title":"Double Negative","label":"Sub Pop","format":"LP, Album","released":2018,"dateAdded":"2019-02-25 18:19:59","boxsetSource":""},
+  {"id":"6357978","release_id":"6357978","artist":"The Postal Service","title":"Give Up","label":"Sub Pop","format":"LP, Album, RE, RM","released":2014,"dateAdded":"2018-09-13 19:49:56","boxsetSource":""},
+  {"id":"15311810","release_id":"15311810","artist":"Band Of Horses","title":"Everything All The Time","label":"Sub Pop","format":"LP, Album, RE","released":2006,"dateAdded":"2026-10-06 08:59:16","boxsetSource":""},
+  {"id":"2026635","release_id":"2026635","artist":"Foals","title":"Antidotes","label":"Sub Pop, Transgressive Records","format":"LP, Album","released":2008,"dateAdded":"2018-08-05 12:37:39","boxsetSource":""},
+  {"id":"11578689","release_id":"11578689","artist":"Gregory Alan Isakov","title":"Gregory Alan Isakov With The Colorado Symphony","label":"Suitcase Town Music","format":"LP, Album, 180","released":2016,"dateAdded":"2018-08-05 12:51:45","boxsetSource":""},
+  {"id":"1187003","release_id":"1187003","artist":"Radiohead","title":"In Rainbows","label":"TBD Records, RED Distribution","format":"LP, Album","released":2008,"dateAdded":"2018-09-13 20:12:17","boxsetSource":""},
+  {"id":"7256636","release_id":"7256636","artist":"Explosions In The Sky","title":"The Earth Is Not A Cold Dead Place","label":"Temporary Residence Limited","format":"LP + LP, S/Sided, Etch + Album, RE","released":2011,"dateAdded":"2018-08-05 12:22:27","boxsetSource":""},
+  {"id":"8324313","release_id":"8324313","artist":"Explosions In The Sky","title":"The Wilderness","label":"Temporary Residence Limited","format":"LP + LP, S/Sided, Etch + Album, Dlx, Ltd","released":2016,"dateAdded":"2018-08-05 12:24:27","boxsetSource":""},
+  {"id":"547020","release_id":"547020","artist":"Explosions In The Sky","title":"Those Who Tell The Truth Shall Die, Those Who Tell The Truth Shall Live Forever","label":"Temporary Residence Limited","format":"LP, Album","released":2001,"dateAdded":"2018-08-05 12:19:16","boxsetSource":""},
+  {"id":"1951714","release_id":"1951714","artist":"Getachew Mekuria & The Ex & Guests","title":"Moa Anbessa","label":"Terp Records","format":"LP, Album, RE, RP","released":2009,"dateAdded":"2021-12-06 21:48:55","boxsetSource":""},
+  {"id":"11211306","release_id":"11211306","artist":"Fendika","title":"Birabiro","label":"Terp Records","format":"LP, Album","released":2016,"dateAdded":"2022-02-03 05:37:34","boxsetSource":""},
+  {"id":"28704433","release_id":"28704433","artist":"Public Service Broadcasting","title":"Inform - Educate - Entertain","label":"Test Card Recordings","format":"LP, Album, RE, 180","released":2023,"dateAdded":"2026-11-02 11:13:36","boxsetSource":""},
+  {"id":"7117447","release_id":"7117447","artist":"Keaton Henson","title":"Birthdays","label":"The Vinyl factory","format":"LP, Album, RE","released":2015,"dateAdded":"2018-08-05 13:17:23","boxsetSource":""},
+  {"id":"9058061","release_id":"9058061","artist":"The Moody Blues","title":"This Is The Moody Blues","label":"Threshold (5)","format":"2xLP, Comp, Gat","released":1974,"dateAdded":"2018-09-09 18:37:40","boxsetSource":""},
+  {"id":"7345404","release_id":"7345404","artist":"Kendrick Lamar","title":"Good Kid, M.A.A.D City","label":"Top Dawg Entertainment, Aftermath Entertainment, Interscope Records","format":"2xLP, Album, Dlx, RE, Gat","released":2015,"dateAdded":"2021-03-16 01:52:34","boxsetSource":""},
+  {"id":"8748705","release_id":"8748705","artist":"Opgezwolle","title":"Vloeistof","label":"TopNotch, Universal","format":"2xLP, Album, Ltd, Num, RE, Gat","released":2016,"dateAdded":"2018-08-05 13:59:12","boxsetSource":""},
+  {"id":"29817418","release_id":"29817418","artist":"TV On The Radio","title":"Dear Science","label":"Touch And Go","format":"LP, Album, Ltd, RE, RP, Whi","released":2024,"dateAdded":"2026-04-23 03:36:18","boxsetSource":""},
+  {"id":"2908745","release_id":"2908745","artist":"Slint","title":"Spiderland","label":"Touch And Go, Touch And Go","format":"LP, Album, RE","released":2004,"dateAdded":"2018-09-09 18:05:14","boxsetSource":""},
+  {"id":"6070594","release_id":"6070594","artist":"Cymbals Eat Guitars","title":"Lose","label":"Tough Love Records","format":"LP, Album, Pin","released":2014,"dateAdded":"2018-08-05 11:16:12","boxsetSource":""},
+  {"id":"5481731","release_id":"5481731","artist":"Famy","title":"Donkey","label":"Transgressive Records","format":"12\", EP, Ltd","released":2014,"dateAdded":"2025-06-23 11:59:37","boxsetSource":""},
+  {"id":"14320933","release_id":"14320933","artist":"White Lies (2)","title":"To Lose My Life...","label":"UMC","format":"LP, Album, 180","released":2019,"dateAdded":"2020-12-17 00:12:12","boxsetSource":""},
+  {"id":"24044537","release_id":"24044537","artist":"Bloodhound Gang","title":"Show Us Your Hits","label":"Universal Music Group","format":"2xLP, Comp, RE, Blu","released":2022,"dateAdded":"2022-11-09 04:43:06","boxsetSource":""},
+  {"id":"10311344","release_id":"10311344","artist":"Elliott Smith","title":"Either / Or","label":"Universal Music Group International","format":"LP, Album, RE, 180","released":2017,"dateAdded":"2019-06-14 15:48:48","boxsetSource":""},
+  {"id":"27661941","release_id":"27661941","artist":"Bob Marley & The Wailers","title":"Three Little Birds","label":"Universal Music, Tuff Gong, Island Records, Ajax For The Future","format":"7\", Single","released":2023,"dateAdded":"2023-07-26 00:39:05","boxsetSource":""},
+  {"id":"2832463","release_id":"2832463","artist":"James Blake","title":"James Blake","label":"Universal Republic Records","format":"2x12\", Album, 180","released":2011,"dateAdded":"2018-08-05 13:01:11","boxsetSource":""},
+  {"id":"5955411","release_id":"5955411","artist":"Underworld","title":"Dubnobasswithmyheadman","label":"Universal UMC","format":"2xLP, Album, RE, RM, 20t","released":2014,"dateAdded":"2018-10-08 18:46:13","boxsetSource":""},
+  {"id":"1219423","release_id":"1219423","artist":"The Velvet Underground & Nico (3)","title":"The Velvet Underground & Nico","label":"Verve Records, Verve Records, Verve Records","format":"LP, Album, Ltd, RE, 180","released":2000,"dateAdded":"2018-09-13 20:25:05","boxsetSource":""},
+  {"id":"4098022","release_id":"4098022","artist":"Eddie Vedder","title":"Into The Wild","label":"Vinyl Films (2)","format":"LP, Album, Unofficial, Gre","released":2007,"dateAdded":"2018-08-05 12:25:31","boxsetSource":""},
+  {"id":"9057753","release_id":"9057753","artist":"The Verve","title":"Urban Hymns","label":"Virgin EMI Records, Universal UMC","format":"2xLP, Album, RE, RM, Ban","released":2016,"dateAdded":"2019-03-01 15:23:23","boxsetSource":""},
+  {"id":"6818588","release_id":"6818588","artist":"Laura Marling","title":"Short Movie","label":"Virgin EMI Records, Virgin EMI Records","format":"2xLP, Album","released":2015,"dateAdded":"2018-08-05 13:29:37","boxsetSource":""},
+  {"id":"5077187","release_id":"5077187","artist":"Massive Attack","title":"Mezzanine","label":"Virgin, Circa","format":"2xLP, Album, RE, 180","released":2013,"dateAdded":"2018-12-08 15:02:33","boxsetSource":""},
+  {"id":"8008960","release_id":"8008960","artist":"The Kooks","title":"Inside In / Inside Out","label":"Virgin, Universal, Virgin, Universal, Virgin, Universal","format":"LP, Album, RE","released":2016,"dateAdded":"2018-09-09 18:35:34","boxsetSource":""},
+  {"id":"4418695","release_id":"4418695","artist":"Daft Punk","title":"Homework","label":"Virgin, Virgin, Soma Quality Recordings","format":"2xLP, Album, RE, RP","released":2012,"dateAdded":"2018-08-05 11:22:21","boxsetSource":""},
+  {"id":"1965925","release_id":"1965925","artist":"Kings Of Convenience","title":"Declaration Of Dependence","label":"Virgin, Virgin, Source, Source","format":"LP, Album","released":2009,"dateAdded":"2020-12-17 00:12:51","boxsetSource":""},
+  {"id":"2879","release_id":"2879","artist":"Daft Punk","title":"Discovery","label":"Virgin, Virgin, Virgin","format":"2xLP, Album","released":2001,"dateAdded":"2018-08-05 11:24:44","boxsetSource":""},
+  {"id":"6043627","release_id":"6043627","artist":"We Are Augustines","title":"Augustines","label":"Votiv, Oxcart Records","format":"LP, Album, Gat","released":2014,"dateAdded":"2018-08-05 10:21:54","boxsetSource":""},
+  {"id":"6922172","release_id":"6922172","artist":"I Am Kloot","title":"Hold Back The Night","label":"Walk Tall Recordings","format":"2xLP, Album","released":2015,"dateAdded":"2018-08-05 12:52:21","boxsetSource":""},
+  {"id":"7219969","release_id":"7219969","artist":"Muse","title":"Origin Of Symmetry","label":"Warner Bros. Records, Helium 3","format":"2xLP, Album, RE, RP, Gat","released":2015,"dateAdded":"2019-02-26 17:58:03","boxsetSource":""},
+  {"id":"4273166","release_id":"4273166","artist":"Foals","title":"Holy Fire","label":"Warner Bros. Records, Transgressive Records","format":"LP, Album","released":2013,"dateAdded":"2018-08-05 12:38:01","boxsetSource":""},
+  {"id":"27308934","release_id":"27308934","artist":"Lianne La Havas","title":"Blood","label":"Warner Records","format":"LP, Album, RE, RP","released":2020,"dateAdded":"2026-02-19 00:43:42","boxsetSource":""},
+  {"id":"939865","release_id":"939865","artist":"Maxïmo Park","title":"Our Earthly Pleasures","label":"Warp Records","format":"LP, Album","released":2007,"dateAdded":"2018-08-05 13:37:57","boxsetSource":""},
+  {"id":"2950613","release_id":"2950613","artist":"Iceage","title":"New Brigade","label":"What's Your Rupture?","format":"LP, Album","released":2011,"dateAdded":"2018-08-05 12:53:00","boxsetSource":""},
+  {"id":"950558","release_id":"950558","artist":"Bloc Party","title":"A Weekend In The City","label":"Wichita","format":"LP, Album","released":2007,"dateAdded":"2018-01-29 13:19:43","boxsetSource":""},
+  {"id":"4080712","release_id":"4080712","artist":"FIDLAR","title":"FIDLAR","label":"Wichita","format":"LP, Album","released":2012,"dateAdded":"2018-08-05 12:27:37","boxsetSource":""},
+  {"id":"7749155","release_id":"7749155","artist":"Bloc Party","title":"Silent Alarm","label":"Wichita, Wichita","format":"LP, Album + 7\", Single + RE, RP, S/Edition","released":2015,"dateAdded":"2018-08-05 10:37:40","boxsetSource":""},
+  {"id":"3357181","release_id":"3357181","artist":"First Aid Kit","title":"The Lion's Roar","label":"Wichita, Wichita","format":"LP, Album, Gat","released":2012,"dateAdded":"2018-12-05 18:38:37","boxsetSource":""},
+  {"id":"9442778","release_id":"9442778","artist":"Massive Attack","title":"Blue Lines","label":"Wild Bunch Records, Virgin, Circa","format":"LP, Album, RE, 180","released":2016,"dateAdded":"2018-10-08 17:30:50","boxsetSource":""},
+  {"id":"15467732","release_id":"15467732","artist":"Woods (2)","title":"Strange To Explain","label":"Woodsist","format":"LP, Ltd, Gol","released":2020,"dateAdded":"2025-06-23 10:55:16","boxsetSource":""},
+  {"id":"2888478","release_id":"2888478","artist":"Vampire Weekend","title":"Contra","label":"XL Recordings","format":"LP, Album, 180","released":2010,"dateAdded":"2018-10-08 21:51:35","boxsetSource":""},
+  {"id":"23350427","release_id":"23350427","artist":"The Smile (5)","title":"A Light For Attracting Attention","label":"XL Recordings","format":"2xLP, Album","released":2022,"dateAdded":"2025-06-23 11:09:31","boxsetSource":""},
+  {"id":"1649622","release_id":"1649622","artist":"The Prodigy","title":"Experience","label":"XL Recordings","format":"2xLP, Album, RE, RP, Gat","released":2006,"dateAdded":"2018-12-22 10:00:25","boxsetSource":""},
+  {"id":"1411395","release_id":"1411395","artist":"The Prodigy","title":"Music For The Jilted Generation","label":"XL Recordings","format":"2xLP, Album, RE, RP","released":2008,"dateAdded":"2018-09-13 19:52:36","boxsetSource":""},
+  {"id":"1553943","release_id":"1553943","artist":"The Prodigy","title":"The Fat Of The Land","label":"XL Recordings","format":"2xLP, Album, RE","released":2006,"dateAdded":"2019-03-01 15:31:34","boxsetSource":""},
+  {"id":"1245209","release_id":"1245209","artist":"Vampire Weekend","title":"Vampire Weekend","label":"XL Recordings","format":"LP, Album","released":2008,"dateAdded":"2018-10-08 18:48:17","boxsetSource":""},
+  {"id":"1806129","release_id":"1806129","artist":"Titus Andronicus","title":"The Airing Of Grievances","label":"XL Recordings","format":"LP, Album, RE","released":2009,"dateAdded":"2018-10-08 18:43:48","boxsetSource":""},
+  {"id":"1760841","release_id":"1760841","artist":"The Horrors","title":"Primary Colours","label":"XL Recordings","format":"2xLP, Album, 180","released":2009,"dateAdded":"2018-09-09 18:29:24","boxsetSource":""},
+  {"id":"2172968","release_id":"2172968","artist":"Titus Andronicus","title":"The Monitor","label":"XL Recordings","format":"2xLP, Album, Gat","released":2010,"dateAdded":"2018-01-29 13:31:16","boxsetSource":""},
+  {"id":"12382722","release_id":"12382722","artist":"Radiohead","title":"The Bends","label":"XL Recordings","format":"LP, Album, RE, RP","released":2016,"dateAdded":"2025-06-23 11:38:35","boxsetSource":""},
+  {"id":"8690850","release_id":"8690850","artist":"Radiohead","title":"OK Computer","label":"XL Recordings","format":"2xLP, Album, RE","released":2016,"dateAdded":"2018-09-13 20:10:02","boxsetSource":""},
+  {"id":"11242541","release_id":"11242541","artist":"Thom Yorke","title":"Tomorrow's Modern Boxes","label":"XL Recordings","format":"LP, Album, RE, RP, Whi","released":2017,"dateAdded":"2018-12-10 19:02:09","boxsetSource":""},
+  {"id":"4550231","release_id":"4550231","artist":"Vampire Weekend","title":"Modern Vampires Of The City","label":"XL Recordings, XL Recordings","format":"LP, Album, Ltd, Whi + CD, Album","released":2013,"dateAdded":"2018-10-08 21:53:11","boxsetSource":""},
+  {"id":"25791820","release_id":"25791820","artist":"Atoms For Peace (2)","title":"Amok","label":"XL Recordings, XL Recordings","format":"2x12\", Album","released":2013,"dateAdded":"2025-12-27 04:35:08","boxsetSource":""},
+  {"id":"1976385","release_id":"1976385","artist":"The XX","title":"XX","label":"XL Recordings, Young Turks","format":"LP, Album","released":2009,"dateAdded":"2018-10-08 18:38:33","boxsetSource":""},
+  {"id":"4524551","release_id":"4524551","artist":"Frank Turner","title":"Tape Deck Heart","label":"Xtra Mile Recordings","format":"LP, Album","released":2013,"dateAdded":"2018-08-05 12:33:57","boxsetSource":""},
+  {"id":"3990532","release_id":"3990532","artist":"Dave Hause","title":"Resolutions","label":"Xtra Mile Recordings","format":"LP, Cle","released":2011,"dateAdded":"2018-08-05 11:32:22","boxsetSource":""},
+  {"id":"2729137","release_id":"2729137","artist":"Frank Turner","title":"Love, Ire & Song","label":"Xtra Mile Recordings, Epitaph","format":"LP, Album","released":2008,"dateAdded":"2018-08-05 12:31:21","boxsetSource":""},
+  {"id":"3858306","release_id":"3858306","artist":"The XX","title":"Coexist","label":"Young Turks","format":"LP, Album","released":2012,"dateAdded":"2018-10-08 18:40:58","boxsetSource":""},
+  {"id":"9647000","release_id":"9647000","artist":"The XX","title":"I See You","label":"Young Turks","format":"LP, Album + CD, Album","released":2017,"dateAdded":"2018-10-08 17:36:38","boxsetSource":""}
+];
+
+// Bekende boxset definities voor toekomstige CSV-imports
+const KNOWN_BOXSETS = {
+  "3175246": [
+    { artist: "The Smiths", title: "The Smiths", released: 1984, format: "LP, Album (Complete Boxset)" },
+    { artist: "The Smiths", title: "Hatful of Hollow", released: 1984, format: "LP, Comp (Complete Boxset)" },
+    { artist: "The Smiths", title: "Meat Is Murder", released: 1985, format: "LP, Album (Complete Boxset)" },
+    { artist: "The Smiths", title: "The Queen Is Dead", released: 1986, format: "LP, Album (Complete Boxset)" },
+    { artist: "The Smiths", title: "The World Won't Listen", released: 1987, format: "2xLP, Comp (Complete Boxset)" },
+    { artist: "The Smiths", title: "Louder Than Bombs", released: 1987, format: "2xLP, Comp (Complete Boxset)" },
+    { artist: "The Smiths", title: "Strangeways, Here We Come", released: 1987, format: "LP, Album (Complete Boxset)" },
+    { artist: "The Smiths", title: "Rank", released: 1988, format: "LP, Live (Complete Boxset)" }
+  ],
+  "11032723": [
+    { artist: "The Maccabees", title: "Colour It In", released: 2007, format: "LP, Album (Complete Collection)" },
+    { artist: "The Maccabees", title: "Wall of Arms", released: 2009, format: "LP, Album (Complete Collection)" },
+    { artist: "The Maccabees", title: "Given to the Wild", released: 2012, format: "2xLP, Album (Complete Collection)" },
+    { artist: "The Maccabees", title: "Marks to Prove It", released: 2015, format: "LP, Album (Complete Collection)" }
+  ],
+  "9215911": [
+    { artist: "Bright Eyes", title: "Fevers and Mirrors", released: 2000, format: "2xLP, Album (Studio Albums Boxset)" },
+    { artist: "Bright Eyes", title: "Lifted or The Story Is in the Soil, Keep Your Ear to the Ground", released: 2002, format: "2xLP, Album (Studio Albums Boxset)" },
+    { artist: "Bright Eyes", title: "I'm Wide Awake, It's Morning", released: 2005, format: "LP, Album (Studio Albums Boxset)" },
+    { artist: "Bright Eyes", title: "Digital Ash in a Digital Urn", released: 2005, format: "LP, Album (Studio Albums Boxset)" },
+    { artist: "Bright Eyes", title: "Cassadaga", released: 2007, format: "2xLP, Album (Studio Albums Boxset)" },
+    { artist: "Bright Eyes", title: "The People's Key", released: 2011, format: "LP, Album (Studio Albums Boxset)" }
+  ],
+  "7327521": [
+    { artist: "The Replacements", title: "Sorry Ma, Forgot to Take Out the Trash", released: 1981, format: "LP, Album (Twin/Tone Years)" },
+    { artist: "The Replacements", title: "Stink", released: 1982, format: "12\", MiniAlbum (Twin/Tone Years)" },
+    { artist: "The Replacements", title: "Hootenanny", released: 1983, format: "LP, Album (Twin/Tone Years)" },
+    { artist: "The Replacements", title: "Let It Be", released: 1984, format: "LP, Album (Twin/Tone Years)" }
+  ],
+  "6426728": [
+    { artist: "Daft Punk", title: "Alive 1997", released: 2001, format: "LP, Live (Alive Boxset)" },
+    { artist: "Daft Punk", title: "Alive 2007", released: 2007, format: "2xLP, Live (Alive Boxset)" }
+  ]
+};
+
+const STORAGE_KEY = "vinyl_roulette_2027_v1";
+
+let state = {
+  records: [],       // alle albums met status: playedAt, rating, note, skippedCount, coverUrl
+  currentId: null,   // huidig gekozen plaat
+  assignedDate: "",  // YYYY-MM-DD waarop currentId is toegewezen
+  completedToday: false,
+  totalSkips: 0
+};
+
+let draftRating = 0;
+let editingId = null;
+let modalRating = 0;
+
+function todayStr() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function cleanArtistName(name) {
+  // Verwijdert Discogs nummering zoals "Oasis (2)" of "The XX" blijft intact
+  return name.replace(/\s*\(\d+\)$/, "").trim();
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try {
+      state = JSON.parse(raw);
+    } catch (e) {
+      initFreshState();
+    }
+  } else {
+    initFreshState();
+  }
+  ensureDailyPick();
+}
+
+function initFreshState() {
+  state = {
+    records: INITIAL_COLLECTION.map(r => ({
+      ...r,
+      playedAt: null,
+      rating: 0,
+      note: "",
+      skippedCount: 0,
+      coverUrl: ""
+    })),
+    currentId: null,
+    assignedDate: "",
+    completedToday: false,
+    totalSkips: 0
+  };
+  pickRandomRecord(true);
+  saveState();
+}
+
+function ensureDailyPick() {
+  const today = todayStr();
+  const unplayed = state.records.filter(r => !r.playedAt);
+  if (unplayed.length === 0) {
+    state.currentId = null;
+    return;
+  }
+  if (state.assignedDate !== today) {
+    // Nieuwe dag! Als de plaat van gisteren niet is geluisterd, blijft hij staan of mag er een nieuwe gekozen worden.
+    // Om niet te kunnen spieken maar wel elke dag een verse suggestie te krijgen als de vorige klaar was:
+    if (state.completedToday || !state.currentId) {
+      pickRandomRecord(true);
+    } else {
+      state.assignedDate = today;
+      saveState();
+    }
+  } else if (!state.completedToday && !state.currentId) {
+    pickRandomRecord(true);
+  }
+}
+
+function pickRandomRecord(isNewDay = false) {
+  const unplayed = state.records.filter(r => !r.playedAt);
+  if (unplayed.length === 0) {
+    state.currentId = null;
+    saveState();
+    return;
+  }
+  // Voorkom dat bij "bewaar voor later" direct exact dezelfde plaat terugkomt als er nog meer keuze is
+  let pool = unplayed;
+  if (unplayed.length > 1 && state.currentId) {
+    pool = unplayed.filter(r => r.id !== state.currentId);
+  }
+  const randomIndex = Math.floor(Math.random() * pool.length);
+  state.currentId = pool[randomIndex].id;
+  state.assignedDate = todayStr();
+  state.completedToday = false;
+  draftRating = 0;
+  saveState();
+}
+
+// Automatisch hoes ophalen via Deezer API en cachen in localStorage
+async function fetchCoverForRecord(record) {
+  if (record.coverUrl) return record.coverUrl;
+
+  const artist = cleanArtistName(record.artist);
+  const title = record.title.replace(/\(.*\)/g, "").trim();
+  const query = encodeURIComponent(`${artist} ${title}`);
+
+  try {
+    const res = await fetch(`https://api.deezer.com/search/album?q=${query}&limit=5`);
+    const data = await res.json();
+
+    if (data.data && data.data.length > 0) {
+      const album = data.data.find((item) => item.type === "album") || data.data[0];
+      const coverUrl = album.cover_xl || album.cover_big || album.cover_medium || "";
+
+      if (coverUrl) {
+        record.coverUrl = coverUrl;
+        saveState();
+        return coverUrl;
+      }
+    }
+  } catch (e) {
+    // Fallback bij offline gebruik of blokkade
+  }
+
+  return "";
+}
+
+function updateProgressUI() {
+  const total = state.records.length;
+  const played = state.records.filter(r => r.playedAt).length;
+  const pct = total > 0 ? Math.round((played / total) * 100) : 0;
+
+  document.getElementById("headerCounter").textContent = `${played} / ${total}`;
+  document.getElementById("progressText").textContent = `${played} van ${total} platen geluisterd (${pct}%)`;
+  document.getElementById("barFill").style.width = `${pct}%`;
+
+  // Bereken 2027 schema (1 jan 2027 t/m 31 dec 2027)
+  const now = new Date();
+  const start2027 = new Date(2027, 0, 1);
+  const end2027 = new Date(2027, 11, 31, 23, 59, 59);
+  const badge = document.getElementById("paceBadge");
+  const targetMarker = document.getElementById("barTarget");
+  const daysInfo = document.getElementById("daysInfo");
+  const neededPace = document.getElementById("neededPace");
+
+  if (now < start2027) {
+    const daysUntil = Math.ceil((start2027 - now) / (1000 * 60 * 60 * 24));
+    targetMarker.style.left = "0%";
+    daysInfo.textContent = `Nog ${daysUntil} dagen tot 1 jan 2027`;
+    neededPace.textContent = `Tempo 2027: ${(total / 365).toFixed(2)} plaat/dag`;
+    badge.className = "pace-pill pace-good";
+    badge.textContent = played > 0 ? `+${played} voorsprong!` : "Klaar voor 2027";
+  } else if (now <= end2027) {
+    const dayOfYear = Math.floor((now - start2027) / (1000 * 60 * 60 * 24)) + 1;
+    const expected = Math.round((dayOfYear / 365) * total);
+    const diff = played - expected;
+    const targetPct = Math.min(100, Math.round((dayOfYear / 365) * 100));
+    targetMarker.style.left = `${targetPct}%`;
+    const daysLeft = 365 - dayOfYear;
+    const rem = total - played;
+    daysInfo.textContent = `Dag ${dayOfYear} van 365 (doel vandaag: ${expected})`;
+    neededPace.textContent = daysLeft > 0 ? `Nog nodig: ${(rem / daysLeft).toFixed(2)}/dag` : "Laatste dag!";
+
+    if (diff >= 0) {
+      badge.className = "pace-pill pace-good";
+      badge.textContent = diff === 0 ? "Exact op schema" : `+${diff} voor op schema`;
+    } else if (diff >= -3) {
+      badge.className = "pace-pill pace-warn";
+      badge.textContent = `${diff} achter op schema`;
+    } else {
+      badge.className = "pace-pill pace-behind";
+      badge.textContent = `${diff} achter op schema`;
+    }
+  } else {
+    targetMarker.style.left = "100%";
+    daysInfo.textContent = "2027 is afgerond";
+    neededPace.textContent = `${total - played} resterend`;
+    badge.className = played >= total ? "pace-pill pace-good" : "pace-pill pace-warn";
+    badge.textContent = played >= total ? "100% Voltooid!" : "Inhaalrace";
+  }
+}
+
+async function renderToday() {
+  updateProgressUI();
+  const container = document.getElementById("rouletteContainer");
+  const unplayed = state.records.filter(r => !r.playedAt);
+
+  if (unplayed.length === 0) {
+    container.innerHTML = `
+      <div class="done-banner">
+        <div class="done-icon">🎉🏆💿</div>
+        <h2>Je hebt je gehele collectie geluisterd!</h2>
+        <p style="color: var(--muted); margin: 10px 0 18px;">Alle ${state.records.length} platen zijn afgevinkt. Bekijk je jaaroverzicht in het Luisterdagboek of de Statistieken.</p>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.completedToday) {
+    const lastPlayed = [...state.records]
+      .filter(r => r.playedAt)
+      .sort((a, b) => new Date(b.playedAt) - new Date(a.playedAt))[0];
+
+    container.innerHTML = `
+      <div class="done-banner">
+        <div class="done-icon">✅</div>
+        <div class="day-label">Missie van vandaag volbracht</div>
+        <h2 style="margin-bottom: 8px;">Lekker gedraaid!</h2>
+        <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 18px;">
+          Je hebt vandaag al geluisterd${lastPlayed ? ` naar <strong>${escapeHtml(cleanArtistName(lastPlayed.artist))} - ${escapeHtml(lastPlayed.title)}</strong>` : ""}. Morgen staat er weer een nieuwe verrassing klaar.
+        </p>
+        <button class="btn btn-accent" onclick="spinBonusRecord()">
+          🎲 Nog een plaat draaien (Bonus-spin)
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  const record = state.records.find(r => r.id === state.currentId);
+  if (!record) {
+    pickRandomRecord(true);
+    return renderToday();
+  }
+
+  const artistClean = cleanArtistName(record.artist);
+  const initials = artistClean.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+
+  container.innerHTML = `
+    <div class="day-label">De plaat van vandaag</div>
+    <div class="cover-stage">
+      <div class="vinyl-disc"></div>
+      <div class="cover-box" id="activeCoverBox">
+        ${record.coverUrl
+          ? `<img src="${record.coverUrl}" alt="${escapeHtml(record.title)}" />`
+          : `<div class="cover-fallback"><div class="initials">${initials}</div><div class="fb-title">${escapeHtml(record.title)}</div></div>`
+        }
+      </div>
+    </div>
+
+    ${record.boxsetSource ? `<div class="boxset-tag">📦 Onderdeel van: ${escapeHtml(record.boxsetSource)}</div>` : ""}
+    <div class="album-artist">${escapeHtml(artistClean)}</div>
+    <div class="album-title">${escapeHtml(record.title)}</div>
+    <div class="album-meta">
+      ${record.released > 0 ? record.released : "Jaar onbekend"} • ${escapeHtml(record.format)}
+    </div>
+
+    <div class="review-box">
+      <div style="font-size: 0.78rem; color: var(--muted); text-align: center; margin-bottom: 6px;">Optionele beoordeling & notitie</div>
+      <div class="stars-row" id="activeStars">
+        ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="star-btn ${draftRating >= n ? "active" : ""}" onclick="setDraftRating(${n})">★</button>`).join("")}
+      </div>
+      <textarea id="activeNote" rows="2" placeholder="Bijv. eerste indruk, favoriete track of staat van het vinyl..."></textarea>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="markAsPlayed()">
+        ✓ Afvinken als geluisterd
+      </button>
+      <button class="btn btn-secondary" onclick="skipForLater()">
+        ⏭ Bewaar voor later (kies een andere)
+      </button>
+    </div>
+  `;
+
+  if (!record.coverUrl) {
+    const url = await fetchCoverForRecord(record);
+    if (url && state.currentId === record.id) {
+      const box = document.getElementById("activeCoverBox");
+      if (box) box.innerHTML = `<img src="${url}" alt="${escapeHtml(record.title)}" />`;
+    }
+  }
+}
+
+function setDraftRating(n) {
+  draftRating = draftRating === n ? 0 : n;
+  const btns = document.querySelectorAll("#activeStars .star-btn");
+  btns.forEach((b, idx) => b.classList.toggle("active", idx < draftRating));
+}
+
+function markAsPlayed() {
+  const record = state.records.find(r => r.id === state.currentId);
+  if (!record) return;
+  const noteEl = document.getElementById("activeNote");
+  record.playedAt = new Date().toISOString();
+  record.rating = draftRating;
+  record.note = noteEl ? noteEl.value.trim() : "";
+  state.completedToday = true;
+  saveState();
+  showToast(`Afgevinkt: ${record.title}`);
+  renderToday();
+}
+
+function skipForLater() {
+  const record = state.records.find(r => r.id === state.currentId);
+  if (record) {
+    record.skippedCount = (record.skippedCount || 0) + 1;
+  }
+  state.totalSkips = (state.totalSkips || 0) + 1;
+  pickRandomRecord(false);
+  showToast("Terug in de grabbelton — nieuwe plaat gekozen!");
+  renderToday();
+}
+
+function spinBonusRecord() {
+  pickRandomRecord(false);
+  renderToday();
+}
+
+// TAB 2: Nog niet geluisterd (Alfabetisch op artiest, dan titel)
+function renderUnplayed() {
+  const q = (document.getElementById("searchUnplayed").value || "").toLowerCase().trim();
+  const list = state.records
+    .filter(r => !r.playedAt)
+    .filter(r => !q || cleanArtistName(r.artist).toLowerCase().includes(q) || r.title.toLowerCase().includes(q))
+    .sort((a, b) => {
+      const artA = cleanArtistName(a.artist).replace(/^The\s+/i, "");
+      const artB = cleanArtistName(b.artist).replace(/^The\s+/i, "");
+      return artA.localeCompare(artB, "nl") || a.title.localeCompare(b.title, "nl");
+    });
+
+  document.getElementById("unplayedCount").textContent = `${list.length} platen`;
+  const el = document.getElementById("unplayedList");
+  el.innerHTML = list.map(r => {
+    const artist = cleanArtistName(r.artist);
+    const initials = artist.slice(0, 2).toUpperCase();
+    return `
+      <div class="album-item">
+        <div class="thumb">${r.coverUrl ? `<img src="${r.coverUrl}" loading="lazy" />` : initials}</div>
+        <div class="item-info">
+          <div class="item-artist">${escapeHtml(artist)}</div>
+          <div class="item-title">${escapeHtml(r.title)}</div>
+          <div class="item-sub">${r.released > 0 ? r.released : "—"} • ${escapeHtml(r.format)}</div>
+        </div>
+        <div class="item-right">
+          ${r.skippedCount > 0 ? `<span class="item-sub" title="Keer bewaard voor later">⏭ ${r.skippedCount}x</span>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// TAB 3: Luisterdagboek (Geluisterd)
+function renderPlayed() {
+  const q = (document.getElementById("searchPlayed").value || "").toLowerCase().trim();
+  const list = state.records
+    .filter(r => r.playedAt)
+    .filter(r => !q || cleanArtistName(r.artist).toLowerCase().includes(q) || r.title.toLowerCase().includes(q) || (r.note && r.note.toLowerCase().includes(q)))
+    .sort((a, b) => new Date(b.playedAt) - new Date(a.playedAt));
+
+  document.getElementById("playedCount").textContent = `${list.length} geluisterd`;
+  const el = document.getElementById("playedList");
+
+  if (list.length === 0) {
+    el.innerHTML = `<div style="text-align:center; color:var(--muted); padding:32px 12px;">Nog geen platen geluisterd. Draai je eerste plaat op het tabblad Vandaag!</div>`;
+    return;
+  }
+
+  el.innerHTML = list.map(r => {
+    const artist = cleanArtistName(r.artist);
+    const initials = artist.slice(0, 2).toUpperCase();
+    const dt = new Date(r.playedAt);
+    const dateLabel = dt.toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
+    const stars = r.rating > 0 ? "★".repeat(r.rating) + "☆".repeat(5 - r.rating) : "Geen score";
+    return `
+      <div class="album-item">
+        <div class="thumb">${r.coverUrl ? `<img src="${r.coverUrl}" loading="lazy" />` : initials}</div>
+        <div class="item-info">
+          <div class="item-artist">${escapeHtml(artist)}</div>
+          <div class="item-title">${escapeHtml(r.title)}</div>
+          <div class="item-sub">Geluisterd op ${dateLabel}</div>
+          ${r.note ? `<div class="item-note">"${escapeHtml(r.note)}"</div>` : ""}
+        </div>
+        <div class="item-right">
+          <div class="stars-mini">${stars}</div>
+          <button class="edit-mini-btn" onclick="openEditModal('${r.id}')">Bewerk</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// Modal om sterren/notitie in luisterdagboek aan te passen
+function openEditModal(id) {
+  const r = state.records.find(x => x.id === id);
+  if (!r) return;
+  editingId = id;
+  modalRating = r.rating || 0;
+  document.getElementById("modalTitle").textContent = `${cleanArtistName(r.artist)} - ${r.title}`;
+  document.getElementById("modalNote").value = r.note || "";
+  renderModalStars();
+  document.getElementById("editModal").classList.add("open");
+}
+
+function renderModalStars() {
+  document.getElementById("modalStars").innerHTML = [1, 2, 3, 4, 5].map(n =>
+    `<button type="button" class="star-btn ${modalRating >= n ? "active" : ""}" onclick="modalRating = (modalRating === ${n} ? 0 : ${n}); renderModalStars();">★</button>`
+  ).join("");
+}
+
+function saveModalEdit() {
+  const r = state.records.find(x => x.id === editingId);
+  if (r) {
+    r.rating = modalRating;
+    r.note = document.getElementById("modalNote").value.trim();
+    saveState();
+    renderPlayed();
+    showToast("Notitie bijgewerkt");
+  }
+  closeModal();
+}
+
+function closeModal() {
+  document.getElementById("editModal").classList.remove("open");
+  editingId = null;
+}
+
+// TAB 4: Statistieken
+function renderStats() {
+  const total = state.records.length;
+  const playedList = state.records.filter(r => r.playedAt);
+  const played = playedList.length;
+  const remaining = total - played;
+  const ratedList = playedList.filter(r => r.rating > 0);
+  const avgRating = ratedList.length > 0
+    ? (ratedList.reduce((acc, r) => acc + r.rating, 0) / ratedList.length).toFixed(1)
+    : "—";
+
+  // Bereken langste streak (opeenvolgende dagen geluisterd)
+  const uniqueDays = [...new Set(playedList.map(r => r.playedAt.slice(0, 10)))].sort();
+  let maxStreak = 0, curStreak = 0, prevDate = null;
+  uniqueDays.forEach(dStr => {
+    const d = new Date(dStr + "T12:00:00");
+    if (prevDate) {
+      const diffDays = Math.round((d - prevDate) / (1000 * 60 * 60 * 24));
+      curStreak = diffDays === 1 ? curStreak + 1 : 1;
+    } else {
+      curStreak = 1;
+    }
+    if (curStreak > maxStreak) maxStreak = curStreak;
+    prevDate = d;
+  });
+
+  document.getElementById("statsGrid").innerHTML = `
+    <div class="stat-card">
+      <div class="stat-val" style="color: var(--green);">${played}</div>
+      <div class="stat-lbl">Platen geluisterd</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">${remaining}</div>
+      <div class="stat-lbl">Nog in grabbelton</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color: var(--accent);">${state.totalSkips || 0}</div>
+      <div class="stat-lbl">Keer 'bewaar voor later'</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">${avgRating} ★</div>
+      <div class="stat-lbl">Gemiddelde score (${ratedList.length}x)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">${maxStreak} dgn</div>
+      <div class="stat-lbl">Langste luister-streak</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">${uniqueDays.length}</div>
+      <div class="stat-lbl">Actieve luisterdagen</div>
+    </div>
+  `;
+
+  // Top artiesten in collectie (geluisterd vs totaal)
+  const artistMap = {};
+  state.records.forEach(r => {
+    const a = cleanArtistName(r.artist);
+    if (!artistMap[a]) artistMap[a] = { total: 0, played: 0 };
+    artistMap[a].total++;
+    if (r.playedAt) artistMap[a].played++;
+  });
+  const topArtists = Object.entries(artistMap)
+    .sort((a, b) => b[1].played - a[1].played || b[1].total - a[1].total)
+    .slice(0, 8);
+
+  document.getElementById("topArtists").innerHTML = topArtists.map(([name, info]) => `
+    <div class="rank-row">
+      <span><strong>${escapeHtml(name)}</strong></span>
+      <span style="color: var(--muted);">${info.played} / ${info.total} platen</span>
+    </div>
+  `).join("");
+
+  // Per decennium
+  const decMap = {};
+  state.records.forEach(r => {
+    const dec = r.released > 1900 ? `${Math.floor(r.released / 10) * 10}s` : "Onbekend";
+    if (!decMap[dec]) decMap[dec] = { total: 0, played: 0 };
+    decMap[dec].total++;
+    if (r.playedAt) decMap[dec].played++;
+  });
+  const decSorted = Object.entries(decMap).sort((a, b) => a[0].localeCompare(b[0]));
+  document.getElementById("decadesList").innerHTML = decSorted.map(([dec, info]) => `
+    <div class="rank-row">
+      <span>${dec}</span>
+      <span style="color: var(--muted);">${info.played} / ${info.total} (${Math.round((info.played/info.total)*100)}%)</span>
+    </div>
+  `).join("");
+}
+
+// CSV Parser & Importer voor nieuwe Discogs exports
+function parseCSV(text) {
+  const rows = [];
+  let row = [], val = "", inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i + 1];
+    if (ch === '"' && inQuotes && next === '"') {
+      val += '"'; i++;
+    } else if (ch === '"') {
+      inQuotes = !inQuotes;
+    } else if (ch === ',' && !inQuotes) {
+      row.push(val); val = "";
+    } else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+      if (ch === '\r') i++;
+      row.push(val); rows.push(row);
+      row = []; val = "";
+    } else {
+      val += ch;
+    }
+  }
+  if (val.length > 0 || row.length > 0) {
+    row.push(val); rows.push(row);
+  }
+  return rows;
+}
+
+function importCSV() {
+  const input = document.getElementById("csvInput");
+  if (!input.files || !input.files[0]) {
+    showToast("Selecteer eerst een CSV-bestand.");
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const rows = parseCSV(e.target.result);
+    if (rows.length < 2) {
+      showToast("Ongeldig of leeg CSV-bestand.");
+      return;
+    }
+    const headers = rows[0].map(h => h.trim());
+    const idxArtist = headers.indexOf("Artist");
+    const idxTitle = headers.indexOf("Title");
+    const idxLabel = headers.indexOf("Label");
+    const idxFormat = headers.indexOf("Format");
+    const idxReleased = headers.indexOf("Released");
+    const idxReleaseId = headers.indexOf("release_id");
+    const idxDateAdded = headers.indexOf("Date Added");
+
+    if (idxReleaseId === -1 || idxArtist === -1 || idxTitle === -1) {
+      showToast("CSV mist vereiste Discogs-kolommen (Artist, Title, release_id).");
+      return;
+    }
+
+    const existingReleaseIds = new Set(state.records.map(r => String(r.release_id)));
+    let addedCount = 0;
+
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      if (!r[idxReleaseId]) continue;
+      const rid = String(r[idxReleaseId]).trim();
+      if (existingReleaseIds.has(rid)) continue;
+
+      if (KNOWN_BOXSETS[rid]) {
+        KNOWN_BOXSETS[rid].forEach((sub, subIdx) => {
+          state.records.push({
+            id: `${rid}-${subIdx + 1}`,
+            release_id: rid,
+            artist: sub.artist,
+            title: sub.title,
+            label: r[idxLabel] || "",
+            format: sub.format,
+            released: sub.released,
+            dateAdded: r[idxDateAdded] || "",
+            boxsetSource: `${r[idxArtist]} - ${r[idxTitle]}`,
+            playedAt: null,
+            rating: 0,
+            note: "",
+            skippedCount: 0,
+            coverUrl: ""
+          });
+          addedCount++;
+        });
+      } else {
+        state.records.push({
+          id: rid,
+          release_id: rid,
+          artist: (r[idxArtist] || "").trim(),
+          title: (r[idxTitle] || "").trim(),
+          label: (r[idxLabel] || "").trim(),
+          format: (r[idxFormat] || "").trim(),
+          released: parseInt(r[idxReleased], 10) || 0,
+          dateAdded: (r[idxDateAdded] || "").trim(),
+          boxsetSource: "",
+          playedAt: null,
+          rating: 0,
+          note: "",
+          skippedCount: 0,
+          coverUrl: ""
+        });
+        addedCount++;
+      }
+      existingReleaseIds.add(rid);
+    }
+
+    saveState();
+    updateProgressUI();
+    renderStats();
+    input.value = "";
+    showToast(addedCount > 0 ? `${addedCount} nieuwe platen toegevoegd!` : "Geen nieuwe platen gevonden in deze CSV.");
+  };
+  reader.readAsText(input.files[0]);
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `vinyl-roulette-backup-${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && Array.isArray(parsed.records)) {
+        state = parsed;
+        saveState();
+        renderToday();
+        renderStats();
+        showToast("Back-up succesvol hersteld!");
+      }
+    } catch (err) {
+      showToast("Kon back-upbestand niet lezen.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetAllData() {
+  if (confirm("Weet je zeker dat je alle luistergeschiedenis wilt wissen en opnieuw wilt beginnen met de basiscollectie?")) {
+    localStorage.removeItem(STORAGE_KEY);
+    initFreshState();
+    renderToday();
+    renderStats();
+    showToast("Collectie gereset.");
+  }
+}
+
+function switchTab(tabName, btnEl) {
+  document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+  document.getElementById(`tab-${tabName}`).classList.add("active");
+  btnEl.classList.add("active");
+
+  if (tabName === "today") renderToday();
+  if (tabName === "unplayed") renderUnplayed();
+  if (tabName === "played") renderPlayed();
+  if (tabName === "stats") renderStats();
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// Start applicatie
+loadState();
+renderToday();
+</script>
+</body>
+</html>
